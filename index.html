@@ -17,7 +17,7 @@ input,textarea,select{width:100%;padding:12px;border:1px solid #ccd8cc;border-ra
 .card img{width:100%;height:150px;object-fit:cover;border-radius:11px;background:#eef3ee}
 .price{font-weight:800;color:#116b35}.old{text-decoration:line-through;color:#888;font-size:13px}
 button{font:inherit;cursor:pointer}.add,.primary{width:100%;border:0;background:#128a43;color:#fff;border-radius:12px;padding:12px;font-weight:700}
-.add:disabled{background:#aaa}.cardqty{display:flex;align-items:center;justify-content:space-between;background:#e7f6eb;border:1px solid #bfe3cc;border-radius:12px;padding:5px}.cardqty button{width:38px;height:36px;border:0;background:#128a43;color:#fff;border-radius:9px;font-size:16px;font-weight:800;line-height:1}.cardqty button:disabled{background:#aaa}.cardqty b{font-size:17px;min-width:28px;text-align:center}.minicart{position:fixed;bottom:66px;left:12px;right:12px;max-width:736px;margin:auto;z-index:7;background:#0b5c2c;color:#fff;border-radius:14px;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 4px 18px #0004;font-size:14px}.minicart button{border:0;background:#ffd43b;color:#17301f;border-radius:10px;padding:9px 12px;font-weight:800;white-space:nowrap}.panel{position:fixed;inset:auto 0 0 0;z-index:9;background:#fff;border-radius:20px 20px 0 0;max-height:88vh;overflow:auto;padding:16px;box-shadow:0 -4px 24px #0003}
+.add:disabled{background:#aaa}.cardqty{display:flex;align-items:center;justify-content:space-between;background:#e7f6eb;border:1px solid #bfe3cc;border-radius:12px;padding:5px}.cardqty button{width:38px;height:36px;border:0;background:#128a43;color:#fff;border-radius:9px;font-size:16px;font-weight:800;line-height:1}.cardqty button:disabled{background:#aaa}.cardqty b{font-size:17px;min-width:28px;text-align:center}.minicart{position:fixed;bottom:66px;left:12px;right:12px;max-width:736px;margin:auto;z-index:7;background:#0b5c2c;color:#fff;border-radius:14px;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 4px 18px #0004;font-size:14px}.minicart button{border:0;background:#ffd43b;color:#17301f;border-radius:10px;padding:9px 12px;font-weight:800;white-space:nowrap}:root{--header-h:64px;--panel-pad:16px}html{scroll-padding-top:calc(var(--header-h) + 8px)}body.panel-open{overflow:hidden}.panel{position:fixed;top:calc(var(--header-h) + 6px);left:0;right:0;bottom:auto;z-index:9;background:#fff;border-radius:0 0 20px 20px;max-height:calc(100vh - var(--header-h) - 14px);max-height:calc(100dvh - var(--header-h) - 14px);overflow:auto;overscroll-behavior:contain;padding:var(--panel-pad);box-shadow:0 8px 24px #0003;scroll-margin-top:calc(var(--header-h) + 6px)}.paneltop{position:sticky;top:calc(-1 * var(--panel-pad));z-index:2;display:flex;justify-content:space-between;gap:8px;background:#fff;margin:calc(-1 * var(--panel-pad)) calc(-1 * var(--panel-pad)) 10px;padding:10px var(--panel-pad)}.backbtn{border:0;background:#e5f3e8;color:#116b35;border-radius:999px;padding:8px 14px;font-weight:700}.trust div{cursor:pointer}.card{cursor:pointer}.logo,.lang{cursor:pointer}#cats,#gridTitle{scroll-margin-top:calc(var(--header-h) + 6px)}
 .hidden{display:none}.row{display:flex;justify-content:space-between;gap:10px;padding:7px 0}.total{font-size:19px;font-weight:800}
 nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:grid;grid-template-columns:1fr 1fr 1fr;text-align:center;padding:10px;box-shadow:0 -1px 8px #0002;z-index:6}
 nav button{border:0;background:none}.qty{display:inline-flex;align-items:center;gap:6px}.qty button{width:32px;height:32px;border:1px solid #cfe3d4;background:#eef7f0;border-radius:9px;font-size:15px;line-height:1}.qty button:disabled{opacity:.35}.qty b{min-width:20px;text-align:center}.del{border:0;background:#fdecec;border-radius:9px;width:32px;height:32px}.msg{padding:12px;border-radius:12px;background:#e7f6eb;margin:10px 0}.err{background:#fdecec}
@@ -35,7 +35,7 @@ nav button{border:0;background:none}.qty{display:inline-flex;align-items:center;
  .card{padding:16px;border-radius:18px}.card img{height:220px;border-radius:14px}
  .card h3{font-size:19px}.price{font-size:19px}
  .add,.primary{padding:14px;font-size:16px}
- .panel{left:50%;right:auto;transform:translateX(-50%);width:min(760px,94vw);bottom:24px;border-radius:22px;padding:26px;max-height:90vh}
+ .panel{left:50%;right:auto;transform:translateX(-50%);width:min(760px,94vw);top:calc(var(--header-h) + 10px);bottom:auto;border-radius:22px;--panel-pad:26px}
  .minicart{max-width:900px;bottom:84px;font-size:16px;padding:13px 16px}
  nav{left:50%;right:auto;transform:translateX(-50%);width:min(760px,100vw);border-radius:18px 18px 0 0;padding:13px;font-size:15px}
  input,textarea,select{padding:14px;font-size:16px}
@@ -53,17 +53,17 @@ nav button{border:0;background:none}.qty{display:inline-flex;align-items:center;
  nav{width:min(860px,100vw)}
 }
 </style></head><body>
-<header><div><div class="logo">🛒 <span id="shopName">हाम्रो बजार</span></div><div class="sub">काठमाडौं, नेपाल · NPR</div></div><div>🌐 नेपाली</div></header>
+<header><div onclick="goHome()" title="घर"><div class="logo">🛒 <span id="shopName">हाम्रो बजार</span></div><div class="sub">काठमाडौं, नेपाल · NPR</div></div><div class="lang" onclick="showLang()">🌐 नेपाली</div></header>
+<div class="panel hidden" id="panel" role="dialog" aria-modal="true" tabindex="-1"></div>
 <main>
 <section class="hero"><h1>सबै सामान, सजिलो किनमेल!</h1><p id="slogan">सबै सामान एकै ठाउँमा</p></section>
 <input class="search" id="search" placeholder="🔎 सामान खोज्नुहोस्">
-<div class="trust"><div>🔒<br>Safe Payment</div><div>🚚<br>Fast Delivery</div><div>↩️<br>Easy Return</div><div>💵<br>Cash on Delivery</div></div>
+<div class="trust"><div onclick="showTrust('payment')">🔒<br>Safe Payment</div><div onclick="showTrust('delivery')">🚚<br>Fast Delivery</div><div onclick="showTrust('return')">↩️<br>Easy Return</div><div onclick="showTrust('cod')">💵<br>Cash on Delivery</div></div>
 <div class="cats" id="cats"></div><div id="notice"></div>
-<h2>विशेष सामान</h2><section class="grid" id="grid"></section>
+<h2 id="gridTitle">विशेष सामान</h2><section class="grid" id="grid"></section>
 </main>
-<div class="panel hidden" id="panel"></div>
 <div class="minicart hidden" id="minicart"></div>
-<nav><button onclick="closePanel();scrollTo(0,0)">🏠<br>घर</button><button onclick="showCart()">🧺<br>झोला (<span id="bag">0</span>)</button><button onclick="showTrack()">📦<br>मेरो order</button></nav>
+<nav><button onclick="goHome()">🏠<br>घर</button><button onclick="showCart()">🧺<br>झोला (<span id="bag">0</span>)</button><button onclick="showTrack()">📦<br>मेरो order</button></nav>
 <script>
 // ⚠️ यहाँ Supabase को PUBLISHABLE key मात्र राख्नुहोस् (sb_publishable_... वा anon key)।
 // Secret / service_role key कहिल्यै नराख्नुहोस्।
@@ -91,7 +91,7 @@ async function loadShop(){
 function render(){
  $("shopName").textContent=shop.shop_name||"हाम्रो बजार";$("slogan").textContent=shop.slogan||"";
  const cats=["सबै",...new Set((shop.categories||[]).map(c=>c.name))];
- $("cats").innerHTML=cats.map(c=>`<button class="cat ${c===activeCat?'on':''}" onclick="activeCat='${esc(c)}';render()">${esc(c)}</button>`).join("");
+ $("cats").innerHTML=cats.map(c=>`<button class="cat ${c===activeCat?'on':''}" onclick="selectCat('${esc(c)}')">${esc(c)}</button>`).join("");
  const q=$("search").value.trim().toLowerCase();
  const items=(shop.products||[]).filter(p=>(activeCat==="सबै"||p.category===activeCat)&&(!q||p.name.toLowerCase().includes(q)));
  $("grid").innerHTML=items.map(p=>`<article class="card" onclick="showItem(${p.id})">
@@ -109,8 +109,8 @@ function render(){
 }
 function add(id){const p=shop.products.find(x=>x.id===id);if(!p||p.stock_capped<=0)return;cart[id]=Math.min((cart[id]||0)+1,p.stock_capped);render()}
 function cardQty(id,d){const p=shop.products.find(x=>x.id===id);if(!p)return;const q=(cart[id]||0)+d;if(q<=0)delete cart[id];else cart[id]=Math.min(q,Math.max(1,p.stock_capped||1));render()}
-function changeQty(id,d){const p=shop.products.find(x=>x.id===id);if(!p)return;const max=Math.max(1,p.stock_capped||1);cart[id]=Math.min(max,Math.max(1,(cart[id]||1)+d));render();showCart()}
-function removeItem(id){delete cart[id];render();showCart()}
+function changeQty(id,d){const p=shop.products.find(x=>x.id===id);if(!p)return;const max=Math.max(1,p.stock_capped||1);cart[id]=Math.min(max,Math.max(1,(cart[id]||1)+d));render();showCart(true)}
+function removeItem(id){delete cart[id];render();showCart(true)}
 function totals(){let sub=0,gross=0;for(const[id,q]of Object.entries(cart)){const p=shop.products.find(x=>x.id==id);if(p){sub+=finalPrice(p)*q;gross+=(+p.price||0)*q}}
  const area=(shop.delivery_areas||[]).find(a=>a.name===areaSel);
  let delivery=!sub?0:(area?+area.charge:(+shop.delivery||0));
@@ -132,7 +132,7 @@ function payOptions(){const o=[["cod","💵 Cash on Delivery — सामान
  if(pm.pkhalti_qr)o.push(["pkhalti_qr","🟣 Khalti QR (Personal)"]);
  if(pm.bank_qr)o.push(["bank","🏦 Bank QR Scan"]);return o}
 function keepForm(){const k={};["name","phone","email","address","extra","area","city","landmark","note","couponCode","payRef","payer","sender","paid"].forEach(i=>k[i]=$(i)?.value||"");k.wa=$("wa")?.checked??true;k.loc=$("locLabel")?.value||"Home";return k}
-function showCart(){const keep=keepForm();const t=totals();
+function showCart(refresh){const keep=keepForm();const t=totals();
  const rows=Object.entries(cart).map(([id,q])=>{const p=shop.products.find(x=>x.id==id);if(!p)return"";
  const max=Math.max(1,p.stock_capped||1);
  return `<div class="row" style="align-items:center"><span>${esc(p.name)}<br><span class="qty"><button ${q<=1?"disabled":""} onclick="changeQty(${p.id},-1)">➖</button><b>${q}</b><button ${q>=max?"disabled":""} onclick="changeQty(${p.id},1)">➕</button><button class="del" onclick="removeItem(${p.id})">🗑️</button></span></span><b>${money(finalPrice(p)*q)}</b></div>`}).join("");
@@ -142,14 +142,14 @@ function showCart(){const keep=keepForm();const t=totals();
  openPanel(`<button onclick="closePanel()">✕</button><h2>🧺 झोला</h2>${rows||"<p>झोला खाली छ।</p>"}
  <div class="row"><span>सामान जम्मा</span><b>${money(t.sub)}</b></div>
  ${t.coupon?`<div class="row"><span>🎟️ Coupon छुट</span><b>−${money(t.coupon)}</b></div>`:""}
- ${areas.length?`<label>🚚 Delivery area<select id="areaSel" onchange="areaSel=this.value;showCart()"><option value="">सामान्य — ${money(shop.delivery)}</option>${areas.map(a=>`<option ${a.name===areaSel?"selected":""} value="${esc(a.name)}">${esc(a.name)} — ${money(a.charge)}</option>`).join("")}</select></label>`:""}
+ ${areas.length?`<label>🚚 Delivery area<select id="areaSel" onchange="areaSel=this.value;showCart(true)"><option value="">सामान्य — ${money(shop.delivery)}</option>${areas.map(a=>`<option ${a.name===areaSel?"selected":""} value="${esc(a.name)}">${esc(a.name)} — ${money(a.charge)}</option>`).join("")}</select></label>`:""}
  <div class="row"><span>Delivery${areaSel?" ("+esc(areaSel)+")":""}</span><b>${t.delivery?money(t.delivery):"Free"}</b></div>
  ${t.tax?`<div class="row"><span>Tax</span><b>${money(t.tax)}</b></div>`:""}
  <div class="row total"><span>जम्मा</span><span>${money(t.total)}</span></div>
  <div style="display:flex;gap:6px"><input id="couponCode" placeholder="🎟️ Coupon code (छ भने)" value="${esc(keep.couponCode)}"><button class="cat" onclick="applyCoupon()">Apply</button></div><div id="couponMsg">${coupon?'<div class="msg">✅ Coupon लाग्यो</div>':""}</div>
  <p>👤 Account बिना order गर्नुहोस् (Guest) — order पछि code + phone ले हेर्न मिल्छ।</p>
  <h3>💳 Payment तरिका</h3>
- ${payOptions().map(([k,l])=>`<label style="display:block;padding:8px"><input type="radio" name="pay" style="width:auto" ${payMethod===k?"checked":""} onchange="payMethod='${k}';showCart()"> ${l}</label>`).join("")}
+ ${payOptions().map(([k,l])=>`<label style="display:block;padding:8px"><input type="radio" name="pay" style="width:auto" ${payMethod===k?"checked":""} onchange="payMethod='${k}';showCart(true)"> ${l}</label>`).join("")}
  ${qr?`<div style="text-align:center">${qrName?`<b>${esc(qrName)}</b><br>`:""}<img src="${esc(qr)}" style="max-width:240px;width:80%"><h3>${money(t.total)}</h3><p>QR scan गरेर यही रकम पठाउनुहोस्, तल विवरण भर्नुहोस्।</p></div>
  <input id="paid" inputmode="decimal" placeholder="तिरेको रकम *" value="${esc(keep.paid)}">
  <input id="payer" placeholder="पठाउनेको नाम *" value="${esc(keep.payer)}">
@@ -167,15 +167,15 @@ function showCart(){const keep=keepForm();const t=totals();
  <input id="city" placeholder="सहर" value="${esc(keep.city)}">
  <input id="landmark" placeholder="नजिकको चिनारी (landmark)" value="${esc(keep.landmark)}">
  <textarea id="note" placeholder="Delivery note (छ भने)">${esc(keep.note)}</textarea>
- <button class="primary" onclick="placeOrder()">✅ Order पठाउनुहोस्</button><div id="orderMsg"></div>`)}
+ <button class="primary" onclick="placeOrder()">✅ Order पठाउनुहोस्</button><div id="orderMsg"></div>`,{refresh:!!refresh})}
 async function applyCoupon(){const code=$("couponCode").value.trim().toUpperCase();if(!code)return;
  try{const r=await fetch(SUPABASE_URL+"/rest/v1/rpc/validate_coupon",{method:"POST",headers:{apikey:PUBLISHABLE_KEY,"Content-Type":"application/json"},body:JSON.stringify({p_code:code})});
- const d=await r.json();if(d&&d.ok){coupon=d;showCart()}else{coupon=null;$("couponMsg").innerHTML='<div class="msg err">Coupon मिलेन।</div>'}}
- catch(e){$("couponMsg").innerHTML='<div class="msg err">Coupon जाँच भएन।</div>'}}
+ const d=await r.json();if(d&&d.ok){coupon=d;showCart(true)}else{coupon=null;$("couponMsg").innerHTML='<div class="msg err">Coupon मिलेन।</div>';$("couponMsg").scrollIntoView({block:"nearest"})}}
+ catch(e){$("couponMsg").innerHTML='<div class="msg err">Coupon जाँच भएन।</div>';$("couponMsg").scrollIntoView({block:"nearest"})}}
 async function placeOrder(){
  const v=id=>($(id)?.value||"").trim();
  const name=v("name"),phone=v("phone"),address=v("address"),email=v("email");
- const err=m=>{$("orderMsg").innerHTML='<div class="msg err">'+m+'</div>'};
+ const err=m=>{const b=$("orderMsg");b.innerHTML='<div class="msg err">'+m+'</div>';b.scrollIntoView({block:"nearest"})};
  if(!Object.keys(cart).length)return err("झोला खाली छ।");
  if(!name||address.length<3)return err("नाम र ठेगाना चाहिन्छ।");
  if(!/^[+0-9][0-9 \-]{6,19}$/.test(phone))return err("फोन नम्बर ठीक हाल्नुहोस्।");
@@ -213,13 +213,46 @@ function showConfirm(){const o=lastOrder;if(!o)return;
  <p>${esc(o.name)} · ${esc(o.phone)}<br>${esc(o.address)}</p>
  <button class="primary" onclick="window.print()">🧾 Invoice Print / Download</button>
  <p style="height:8px"></p><button class="primary" onclick="showTrack()">📦 Order हेर्नुहोस्</button>
- <p style="height:8px"></p><button class="cat" onclick="closePanel()">हुन्छ</button>`)}
+ <p style="height:8px"></p><button class="cat" onclick="closeAllPanels()">हुन्छ</button>`,{replace:true})}
 function showTrack(){openPanel(`<button onclick="closePanel()">✕</button><h2>📦 मेरो order</h2>
  <p>Order Code + फोन हालेर अवस्था, Invoice र गुनासो (complaint) हेर्नुहोस्:</p>
  <input id="tcode" placeholder="Order Code" value="${lastOrder?lastOrder.code:""}">
  <input id="tphone" inputmode="tel" placeholder="Order गर्दा हालेको Phone" value="${lastOrder?esc(lastOrder.phone):""}">
  <button class="primary" onclick="location.href='https://hamro-bajar.streamlit.app/track?code='+encodeURIComponent(document.getElementById('tcode').value.trim())+'&phone='+encodeURIComponent(document.getElementById('tphone').value.trim())">Order खोज्नुहोस्</button>`)}
-function openPanel(h){$("panel").innerHTML=h;$("panel").classList.remove("hidden");scrollTo(0,0)}
-function closePanel(){$("panel").classList.add("hidden")}
-$("search").addEventListener("input",render);loadShop();
+let panelStack=[],panelReturnY=0;
+function syncHeaderH(){const hd=document.querySelector("header");if(hd)document.documentElement.style.setProperty("--header-h",hd.offsetHeight+"px");return hd?hd.offsetHeight:64}
+function scrollBelowHeader(el){if(!el)return;const y=el.getBoundingClientRect().top+window.scrollY-syncHeaderH()-6;window.scrollTo(0,Math.max(0,y))}
+function snapshotPanel(){const pn=$("panel");pn.querySelectorAll("input,textarea,select").forEach(el=>{
+ if(el.type==="checkbox"||el.type==="radio"){if(el.checked)el.setAttribute("checked","");else el.removeAttribute("checked")}
+ else if(el.tagName==="SELECT"){[...el.options].forEach(o=>{if(o.selected)o.setAttribute("selected","");else o.removeAttribute("selected")})}
+ else{el.setAttribute("value",el.value);if(el.tagName==="TEXTAREA")el.textContent=el.value}});
+ return pn.innerHTML}
+function panelBar(h){h=String(h).replace(/^\s*<button onclick="closePanel\(\)">✕<\/button>/,"");
+ return '<div class="paneltop"><button class="backbtn" onclick="closePanel()">⬅️ पछाडि</button><button class="backbtn" aria-label="बन्द गर्नुहोस्" onclick="closeAllPanels()">✕</button></div>'+h}
+function openPanel(h,opts){opts=opts||{};const pn=$("panel");syncHeaderH();
+ const wasOpen=!pn.classList.contains("hidden");
+ const keepScroll=opts.refresh&&wasOpen?pn.scrollTop:0;
+ if(!wasOpen){panelReturnY=window.scrollY;panelStack=[]}
+ else if(!opts.refresh&&!opts.replace){panelStack.push({html:snapshotPanel(),scrollTop:pn.scrollTop})}
+ else if(opts.replace){panelStack=[]}
+ pn.innerHTML=panelBar(h);pn.classList.remove("hidden");document.body.classList.add("panel-open");
+ if(opts.refresh&&wasOpen){pn.scrollTop=keepScroll}
+ else{window.scrollTo(0,0);pn.scrollTop=0;pn.focus({preventScroll:true})}}
+function closePanel(){const pn=$("panel");
+ if(panelStack.length){const prev=panelStack.pop();pn.innerHTML=prev.html;pn.classList.remove("hidden");pn.scrollTop=prev.scrollTop;pn.focus({preventScroll:true});return}
+ closeAllPanels()}
+function closeAllPanels(){const pn=$("panel");panelStack=[];pn.classList.add("hidden");pn.innerHTML="";
+ document.body.classList.remove("panel-open");window.scrollTo(0,panelReturnY)}
+function goHome(){panelReturnY=0;closeAllPanels();window.scrollTo(0,0)}
+function selectCat(c){activeCat=c;render();scrollBelowHeader($("cats"))}
+function showLang(){openPanel(`<h2>🌐 भाषा</h2><p>अहिले नेपालीमा छ। ठेगाना र delivery नेपालभित्र मात्र हो।</p>`)}
+function showTrust(kind){const t={
+ payment:`<h2>🔒 Safe Payment</h2><p>Cash on Delivery मा सामान पाएपछि मात्र पैसा दिनुहोस्। QR बाट तिर्दा रकम, पठाउने नाम/नम्बर र Reference मिलेपछि मात्र order पक्का हुन्छ।</p>`,
+ delivery:`<h2>🚚 Fast Delivery</h2><p>Delivery charge order गर्नुअघि झोलामा स्पष्ट देखिन्छ — सामान्य ${money(shop.delivery)}${(shop.delivery_areas||[]).length?", area अनुसार फरक हुन सक्छ":""}।</p>`,
+ return:`<h2>↩️ Easy Return</h2><p>सामानमा समस्या भए Order Code सहित सम्पर्क गर्नुहोस्, हामी मिलाएर दिन्छौं।</p>`,
+ cod:`<h2>💵 Cash on Delivery</h2><p>पहिले सामान हातमा, त्यसपछि मात्र पैसा। जम्मा रकम order गर्नुअघि झोलामा देखिन्छ।</p>`}[kind];
+ if(t)openPanel(t)}
+$("search").addEventListener("input",render);
+$("search").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();render();scrollBelowHeader($("gridTitle"));$("search").blur()}});
+window.addEventListener("resize",syncHeaderH);syncHeaderH();loadShop();
 </script></body></html>

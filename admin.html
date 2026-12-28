@@ -21,9 +21,9 @@ button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:11px 14px
 .tabs button.on{background:#128a43;color:#fff}
 .price{font-weight:800;color:#116b35}.msg{padding:12px;border-radius:12px;background:#e7f6eb;margin:10px 0}
 .err{background:#fdecec}.hidden{display:none}.chip{display:inline-block;background:#e5f3e8;border-radius:999px;padding:4px 10px;margin:2px;font-size:13px}
-.panel{position:fixed;inset:auto 0 0 0;z-index:9;background:#fff;border-radius:20px 20px 0 0;max-height:92vh;overflow:auto;padding:16px;box-shadow:0 -4px 24px #0003}
+.panel{position:fixed;inset:0;z-index:20;background:#fff;overflow:auto;padding:16px;max-width:900px;margin:auto}
 @media print{body>*{display:none!important}#invoicePrint{display:block!important;position:static;box-shadow:none;max-height:none}}
-@media(min-width:768px){.grid{grid-template-columns:repeat(3,1fr)}.panel{left:50%;right:auto;transform:translateX(-50%);width:min(640px,94vw);bottom:24px;border-radius:22px}}
+@media(min-width:768px){.grid{grid-template-columns:repeat(3,1fr)}}
 </style></head><body>
 <header><div><div class="logo">🛒 हाम्रो बजार</div><div class="sub">Admin · काठमाडौं, नेपाल · NPR</div></div>
 <button class="ghost small hidden" id="logoutBtn" onclick="logout()">Logout</button></header>
@@ -41,6 +41,7 @@ button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:11px 14px
 <div class="card"><b id="adminName"></b><div id="adminCats"></div>
 <p class="sub">तपाईंले आफ्नो category को सामान थप्न/बदल्न/मेट्न र आफ्नो category को invoice हेर्न/छाप्न मात्र सक्नुहुन्छ। Setting र Admin बनाउने अधिकार छैन।</p></div>
 <div id="notice"></div>
+<div id="confirmBox" class="card hidden" style="border:2px solid #e5a3a3"></div>
 <div class="tabs">
 <button id="tabItems" class="on" onclick="showTab('items')">📦 मेरो सामान</button>
 <button id="tabAdd" onclick="showTab('add')">➕ सामान थप्नुहोस्</button>
@@ -57,7 +58,10 @@ button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:11px 14px
 const SUPABASE_URL = "https://qzehldtyugaezsysnxzh.supabase.co";
 const PUBLISHABLE_KEY = "sb_publishable_iV8EQeOYApzi0F2ZHU6nEQ_I2cSJk4u";
 // Token memory मा मात्र: page बन्द/refresh भए फेरि password चाहिन्छ।
-let token="", me=null, shop={categories:[],products:[],delivery:100}, tab="items", invoices=[], editingId=null;
+let token="", me=null, shop={categories:[],products:[],delivery:100}, tab="items", invoices=[], editingId=null, pendingDelete=null;
+try{history.scrollRestoration="manual"}catch(e){}
+/* हरेक click पछि नयाँ display माथिबाटै खुल्छ: तुरुन्तै + layout सकिएपछि फेरि। */
+function goTop(){window.scrollTo(0,0);requestAnimationFrame(()=>window.scrollTo(0,0))}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>\"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=n=>"रु. "+Math.round(+n||0).toLocaleString("en-IN");
@@ -71,7 +75,7 @@ function headers(extra){return Object.assign({apikey:PUBLISHABLE_KEY,"Content-Ty
 function notice(html,err){$("notice").innerHTML=html?`<div class="msg ${err?"err":""}">${html}</div>`:""}
 async function login(){
  const u=$("username").value.trim().toLowerCase(), pw=$("password").value;
- if(!u||!pw){$("loginMsg").innerHTML='<div class="msg err">Username र password चाहिन्छ।</div>';return}
+ if(!u||!pw){$("loginMsg").innerHTML='<div class="msg err">Username र password चाहिन्छ।</div>';goTop();return}
  try{
   const r=await fetch(SUPABASE_URL+"/auth/v1/token?grant_type=password",{method:"POST",headers:headers(),body:JSON.stringify({email:u+"@hamrobajar.local",password:pw})});
   const d=await r.json().catch(()=>({}));
@@ -80,11 +84,11 @@ async function login(){
   token=d.access_token; me=d.user; $("password").value="";
   $("loginBox").classList.add("hidden");$("appBox").classList.remove("hidden");$("logoutBtn").classList.remove("hidden");
   await loadShop(); showTab("items");
- }catch(e){token="";me=null;$("loginMsg").innerHTML='<div class="msg err">Login भएन। Username/password जाँच्नुहोस्।</div>'}
+ }catch(e){token="";me=null;$("loginMsg").innerHTML='<div class="msg err">Login भएन। Username/password जाँच्नुहोस्।</div>';goTop()}
 }
 async function logout(){
  try{await fetch(SUPABASE_URL+"/auth/v1/logout",{method:"POST",headers:headers()})}catch(e){}
- token="";me=null;location.reload();
+ token="";me=null;goTop();location.reload();
 }
 async function loadShop(){
  try{
@@ -97,7 +101,7 @@ async function loadShop(){
  renderAddForm(); renderItems();
 }
 function showTab(t){
- tab=t;
+ tab=t; pendingDelete=null; $("confirmBox").classList.add("hidden");
  $("tabItems").classList.toggle("on",t==="items");
  $("tabAdd").classList.toggle("on",t==="add");
  $("tabInvoice").classList.toggle("on",t==="invoice");
@@ -106,6 +110,7 @@ function showTab(t){
  $("invoiceBox").classList.toggle("hidden",t!=="invoice");
  if(t==="items")renderItems();
  if(t==="invoice")loadInvoices();
+ goTop();
 }
 function renderItems(){
  const items=myProducts();
@@ -128,23 +133,33 @@ async function sendEdit(action,productId,slug,payload){
 }
 function editProduct(id){
  const p=myProducts().find(x=>+x.id===id); if(!p)return;
- editingId=id; renderAddForm(p); showTab("add"); scrollTo(0,0);
+ editingId=id; renderAddForm(p); showTab("add"); goTop();
 }
 function cancelEdit(){editingId=null;renderAddForm();showTab("items")}
-async function deleteProduct(id){
+function deleteProduct(id){
  const p=myProducts().find(x=>+x.id===id); if(!p)return;
- if(!confirm('"'+p.name+'" मेट्ने पक्का हो?'))return;
- const cat=myCats().find(c=>c.name===p.category||catKeys(c).includes(String(p.category||"").toLowerCase())); if(!cat)return;
+ pendingDelete=id;
+ $("confirmBox").innerHTML=`<h2>🗑️ मेट्ने पक्का हो?</h2><p><b>${esc(p.name)}</b> मेटिन्छ।</p>
+ <button class="delbtn" onclick="confirmDelete()">हो, मेट्नुहोस्</button>
+ <button class="ghost" style="width:100%;margin-top:8px" onclick="cancelDelete()">रद्द गर्नुहोस्</button>`;
+ $("itemsBox").classList.add("hidden");$("addBox").classList.add("hidden");$("invoiceBox").classList.add("hidden");
+ $("confirmBox").classList.remove("hidden"); goTop();
+}
+function cancelDelete(){showTab("items")}
+async function confirmDelete(){
+ const id=pendingDelete, p=myProducts().find(x=>+x.id===id); if(!p){showTab("items");return}
+ const cat=myCats().find(c=>c.name===p.category||catKeys(c).includes(String(p.category||"").toLowerCase()));
+ if(!cat){showTab("items");notice("मेटिएन, फेरि प्रयास गर्नुहोस्।",1);goTop();return}
  try{await sendEdit("delete",id,cat.slug,{name:p.name});
-  notice("✅ मेटियो। पुरानो shop मा पुगेपछि customer लाई देखिँदैन।");
- }catch(e){notice("मेटिएन, फेरि प्रयास गर्नुहोस्।",1)}
+  showTab("items"); notice("✅ मेटियो। पुरानो shop मा पुगेपछि customer लाई देखिँदैन।"); goTop();
+ }catch(e){showTab("items");notice("मेटिएन, फेरि प्रयास गर्नुहोस्।",1);goTop()}
 }
 function renderAddForm(p){
  const cats=myCats();
  if(!cats.length){$("addBox").innerHTML="<p>Category दिइएको छैन — Main लाई भन्नुहोस्।</p>";return}
  const cur=p?cats.find(c=>c.name===p.category||catKeys(c).includes(String(p.category||"").toLowerCase())):null;
  const photo=p&&p.photo&&p.photo.startsWith("https://")?p.photo:"";
- $("addBox").innerHTML=`<h2>${p?"✏️ सामान बदल्नुहोस्":"➕ नयाँ सामान थप्नुहोस्"}</h2>
+ $("addBox").innerHTML=`<h2>${p?"✏️ सामान बदल्नुहोस्":"➕ नयाँ सामान थप्नुहोस्"}</h2><div id="formMsg"></div>
  <label>सामानको नाम</label><input id="fName" value="${p?esc(p.name):""}">
  <label>Category (तपाईंको मात्र)</label><select id="fCat">${cats.map(c=>`<option value="${esc(c.slug||slugify(c.name))}"${cur&&c.slug===cur.slug?" selected":""}>${esc(c.name)}</option>`).join("")}</select>
  <label>मूल्य (रु.)</label><input id="fPrice" type="number" min="0" value="${p?+p.price||0:""}">
@@ -152,7 +167,6 @@ function renderAddForm(p){
  <label>Delivery charge (रु.)</label><input id="fDelivery" type="number" min="0" value="${+shop.delivery||100}">
  <label>Stock${p?" (खाली छोडे पुरानै रहन्छ)":""}</label><input id="fStock" type="number" min="0" value="${p?"":0}" placeholder="${p?"अहिले "+(+p.stock_capped>=10?"10+":(+p.stock_capped||0)):""}">
  <label>Photo link (https://…${p?", खाली छोडे पुरानै photo रहन्छ":", खाली भए पनि हुन्छ"})</label><input id="fPhoto" placeholder="https://" value="${esc(photo)}">
- <div id="formMsg"></div>
  <button class="primary" onclick="saveProduct()">${p?"बदल्नुहोस्":"सामान थप्नुहोस्"}</button>
  ${p?'<button class="ghost" style="width:100%;margin-top:8px" onclick="cancelEdit()">रद्द गर्नुहोस्</button>':""}`;
 }
@@ -163,7 +177,7 @@ async function saveProduct(){
  const stockRaw=$("fStock").value.trim();
  const stock=stockRaw===""?(editingId?null:0):parseInt(stockRaw);
  const photo=$("fPhoto").value.trim();
- const bad=m=>{$("formMsg").innerHTML=`<div class="msg err">${m}</div>`};
+ const bad=m=>{$("formMsg").innerHTML=`<div class="msg err">${m}</div>`;goTop()};
  if(!name)return bad("नाम चाहिन्छ।");
  if(!(price>=0))return bad("मूल्य ठीक हाल्नुहोस्।");
  if(offer<0||offer>price)return bad("Offer छुट मूल्यभन्दा बढी हुनु हुँदैन।");
@@ -176,7 +190,7 @@ async function saveProduct(){
     stock:stock,photo:photo||(editingId?null:"")});
   const wasEdit=!!editingId; editingId=null; renderAddForm(); showTab("items");
   notice(wasEdit?"✅ सामान बदलियो। पुरानो shop मा पुगेपछि customer लाई देखिन्छ।"
-               :"✅ सामान थपियो। पुरानो shop मा पुगेपछि customer लाई देखिन्छ।");
+               :"✅ सामान थपियो। पुरानो shop मा पुगेपछि customer लाई देखिन्छ।"); goTop();
  }catch(e){bad("भएन, फेरि प्रयास गर्नुहोस्।")}
 }
 async function loadInvoices(){
@@ -193,7 +207,8 @@ async function loadInvoices(){
    ${x.items.map(i=>`<div class="row"><span>${esc(i.name||"")} × ${+i.qty||0}</span><b>${money((+i.price||0)*(+i.qty||0))}</b></div>`).join("")}
    <button class="ghost small" onclick="openInvoice(${idx})">🧾 Invoice हेर्नुहोस् / छाप्नुहोस्</button></div>`).join("")
    ||"<p>तपाईंको category को invoice छैन।</p>";
- }catch(e){$("invoiceBox").innerHTML='<div class="msg err">Invoice load भएन।</div>'}
+  if(tab==="invoice")goTop();
+ }catch(e){$("invoiceBox").innerHTML='<div class="msg err">Invoice load भएन।</div>';if(tab==="invoice")goTop()}
 }
 function invoiceHtml(x){
  const p=x.o.payload||{};
@@ -208,14 +223,15 @@ function invoiceHtml(x){
 function openInvoice(idx){
  const x=invoices[idx]; if(!x)return;
  $("invoicePrint").innerHTML=invoiceHtml(x)+`<div class="row">
- <button class="primary" style="width:auto" onclick="window.print()">🖨️ छाप्नुहोस्</button>
+ <button class="primary" style="width:auto" onclick="printInvoice()">🖨️ छाप्नुहोस्</button>
  <button class="ghost" onclick="downloadInvoice(${idx})">⬇️ Download</button>
  <button class="ghost" onclick="closeInvoice()">✕ बन्द</button></div>`;
- $("invoicePrint").classList.remove("hidden");scrollTo(0,0);
+ $("invoicePrint").classList.remove("hidden");$("invoicePrint").scrollTop=0;goTop();
 }
-function closeInvoice(){$("invoicePrint").classList.add("hidden")}
+function closeInvoice(){$("invoicePrint").classList.add("hidden");goTop()}
+function printInvoice(){$("invoicePrint").scrollTop=0;window.print()}
 function downloadInvoice(idx){
- const x=invoices[idx]; if(!x)return;
+ const x=invoices[idx]; if(!x)return; $("invoicePrint").scrollTop=0;
  const blob=new Blob(["<!doctype html><html lang='ne'><meta charset='utf-8'><body>"+invoiceHtml(x)+"</body></html>"],{type:"text/html"});
  const a=document.createElement("a");a.href=URL.createObjectURL(blob);
  a.download="invoice-"+x.o.code+".html";a.click();URL.revokeObjectURL(a.href);
