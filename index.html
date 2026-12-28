@@ -6,7 +6,7 @@
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Noto Sans Devanagari",sans-serif;background:#f4f7f2;color:#17301f}
 header{position:sticky;top:0;z-index:5;background:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 1px 8px #0001}
 .logo{font-size:21px;font-weight:800;color:#116b35}.sub{font-size:12px;color:#667}
-main{max-width:760px;margin:auto;padding:12px 12px 84px}
+main{max-width:760px;margin:auto;padding:12px 12px 150px}
 .hero{background:linear-gradient(135deg,#128a43,#0b5c2c);color:#fff;border-radius:18px;padding:18px}
 .hero h1{margin:0 0 6px;font-size:24px}.hero p{margin:0;opacity:.92}
 input,textarea,select{width:100%;padding:12px;border:1px solid #ccd8cc;border-radius:12px;font:inherit;margin:6px 0}
@@ -17,7 +17,7 @@ input,textarea,select{width:100%;padding:12px;border:1px solid #ccd8cc;border-ra
 .card img{width:100%;height:150px;object-fit:cover;border-radius:11px;background:#eef3ee}
 .price{font-weight:800;color:#116b35}.old{text-decoration:line-through;color:#888;font-size:13px}
 button{font:inherit;cursor:pointer}.add,.primary{width:100%;border:0;background:#128a43;color:#fff;border-radius:12px;padding:12px;font-weight:700}
-.add:disabled{background:#aaa}.panel{position:fixed;inset:auto 0 0 0;z-index:9;background:#fff;border-radius:20px 20px 0 0;max-height:88vh;overflow:auto;padding:16px;box-shadow:0 -4px 24px #0003}
+.add:disabled{background:#aaa}.cardqty{display:flex;align-items:center;justify-content:space-between;background:#e7f6eb;border:1px solid #bfe3cc;border-radius:12px;padding:5px}.cardqty button{width:38px;height:36px;border:0;background:#128a43;color:#fff;border-radius:9px;font-size:16px;font-weight:800;line-height:1}.cardqty button:disabled{background:#aaa}.cardqty b{font-size:17px;min-width:28px;text-align:center}.minicart{position:fixed;bottom:66px;left:12px;right:12px;max-width:736px;margin:auto;z-index:7;background:#0b5c2c;color:#fff;border-radius:14px;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 4px 18px #0004;font-size:14px}.minicart button{border:0;background:#ffd43b;color:#17301f;border-radius:10px;padding:9px 12px;font-weight:800;white-space:nowrap}.panel{position:fixed;inset:auto 0 0 0;z-index:9;background:#fff;border-radius:20px 20px 0 0;max-height:88vh;overflow:auto;padding:16px;box-shadow:0 -4px 24px #0003}
 .hidden{display:none}.row{display:flex;justify-content:space-between;gap:10px;padding:7px 0}.total{font-size:19px;font-weight:800}
 nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:grid;grid-template-columns:1fr 1fr 1fr;text-align:center;padding:10px;box-shadow:0 -1px 8px #0002;z-index:6}
 nav button{border:0;background:none}.qty{display:inline-flex;align-items:center;gap:6px}.qty button{width:32px;height:32px;border:1px solid #cfe3d4;background:#eef7f0;border-radius:9px;font-size:15px;line-height:1}.qty button:disabled{opacity:.35}.qty b{min-width:20px;text-align:center}.del{border:0;background:#fdecec;border-radius:9px;width:32px;height:32px}.msg{padding:12px;border-radius:12px;background:#e7f6eb;margin:10px 0}.err{background:#fdecec}
@@ -32,6 +32,7 @@ nav button{border:0;background:none}.qty{display:inline-flex;align-items:center;
 <h2>विशेष सामान</h2><section class="grid" id="grid"></section>
 </main>
 <div class="panel hidden" id="panel"></div>
+<div class="minicart hidden" id="minicart"></div>
 <nav><button onclick="closePanel();scrollTo(0,0)">🏠<br>घर</button><button onclick="showCart()">🧺<br>झोला (<span id="bag">0</span>)</button><button onclick="showTrack()">📦<br>मेरो order</button></nav>
 <script>
 // ⚠️ यहाँ Supabase को PUBLISHABLE key मात्र राख्नुहोस् (sb_publishable_... वा anon key)।
@@ -65,10 +66,16 @@ function render(){
   <h3>${esc(p.name)}</h3><div class="old">${finalPrice(p)<p.price?money(p.price):""}</div>
   <div class="price">${money(finalPrice(p))}</div>
   <div>${p.stock_capped<=0?"❌ Stock सकियो":p.stock_capped<=3?"⚠️ मात्र "+p.stock_capped+" वटा बाँकी":"✅ उपलब्ध छ"}</div>
-  <button class="add" ${p.stock_capped<=0?"disabled":""} onclick="event.stopPropagation();add(${p.id})">झोलामा हाल्नुहोस्</button></article>`).join("")||"<p>सामान भेटिएन।</p>";
- $("bag").textContent=Object.values(cart).reduce((a,b)=>a+b,0);
+  ${(cart[p.id]||0)>0?`<div class="cardqty" onclick="event.stopPropagation()"><button aria-label="घटाउनुहोस्" onclick="cardQty(${p.id},-1)">➖</button><b>${cart[p.id]}</b><button aria-label="बढाउनुहोस्" ${cart[p.id]>=p.stock_capped?"disabled":""} onclick="cardQty(${p.id},1)">➕</button></div>`
+  :`<button class="add" ${p.stock_capped<=0?"disabled":""} onclick="event.stopPropagation();add(${p.id})">झोलामा हाल्नुहोस्</button>`}</article>`).join("")||"<p>सामान भेटिएन।</p>";
+ const count=Object.values(cart).reduce((a,b)=>a+b,0);
+ $("bag").textContent=count;
+ const mini=$("minicart");
+ if(count>0){mini.classList.remove("hidden");mini.innerHTML=`<span>🧺 <b>${count}</b> सामान<br>जम्मा <b>${money(totals().total)}</b></span><button onclick="showCart()">झोला हेर्नुहोस्</button>`}
+ else{mini.classList.add("hidden");mini.innerHTML=""}
 }
 function add(id){const p=shop.products.find(x=>x.id===id);if(!p||p.stock_capped<=0)return;cart[id]=Math.min((cart[id]||0)+1,p.stock_capped);render()}
+function cardQty(id,d){const p=shop.products.find(x=>x.id===id);if(!p)return;const q=(cart[id]||0)+d;if(q<=0)delete cart[id];else cart[id]=Math.min(q,Math.max(1,p.stock_capped||1));render()}
 function changeQty(id,d){const p=shop.products.find(x=>x.id===id);if(!p)return;const max=Math.max(1,p.stock_capped||1);cart[id]=Math.min(max,Math.max(1,(cart[id]||1)+d));render();showCart()}
 function removeItem(id){delete cart[id];render();showCart()}
 function totals(){let sub=0,gross=0;for(const[id,q]of Object.entries(cart)){const p=shop.products.find(x=>x.id==id);if(p){sub+=finalPrice(p)*q;gross+=(+p.price||0)*q}}
