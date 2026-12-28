@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ne"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>हाम्रो बजार</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Noto Sans Devanagari",sans-serif;background:#f4f7f2;color:#17301f}
+header{position:sticky;top:0;z-index:5;background:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 1px 8px #0001}
+.logo{font-size:21px;font-weight:800;color:#116b35}.sub{font-size:12px;color:#667}
+main{max-width:760px;margin:auto;padding:12px 12px 84px}
+.hero{background:linear-gradient(135deg,#128a43,#0b5c2c);color:#fff;border-radius:18px;padding:18px}
+.hero h1{margin:0 0 6px;font-size:24px}.hero p{margin:0;opacity:.92}
+input,textarea{width:100%;padding:12px;border:1px solid #ccd8cc;border-radius:12px;font:inherit;margin:6px 0}
+.search{margin:12px 0}.trust{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;text-align:center;font-size:12px}
+.trust div,.card{background:#fff;border-radius:14px;padding:10px;box-shadow:0 1px 5px #0001}
+.cats{display:flex;gap:8px;overflow:auto;padding:12px 0}.cat{border:0;background:#e5f3e8;border-radius:999px;padding:9px 13px;white-space:nowrap;font:inherit}
+.cat.on{background:#128a43;color:#fff}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.card img{width:100%;height:150px;object-fit:cover;border-radius:11px;background:#eef3ee}
+.price{font-weight:800;color:#116b35}.old{text-decoration:line-through;color:#888;font-size:13px}
+button{font:inherit;cursor:pointer}.add,.primary{width:100%;border:0;background:#128a43;color:#fff;border-radius:12px;padding:12px;font-weight:700}
+.add:disabled{background:#aaa}.panel{position:fixed;inset:auto 0 0 0;z-index:9;background:#fff;border-radius:20px 20px 0 0;max-height:88vh;overflow:auto;padding:16px;box-shadow:0 -4px 24px #0003}
+.hidden{display:none}.row{display:flex;justify-content:space-between;gap:10px;padding:7px 0}.total{font-size:19px;font-weight:800}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:grid;grid-template-columns:1fr 1fr 1fr;text-align:center;padding:10px;box-shadow:0 -1px 8px #0002;z-index:6}
+nav button{border:0;background:none}.msg{padding:12px;border-radius:12px;background:#e7f6eb;margin:10px 0}.err{background:#fdecec}
+@media(max-width:430px){.grid{grid-template-columns:1fr 1fr}.card img{height:118px}.trust{font-size:11px}}
+</style></head><body>
+<header><div><div class="logo">🛒 <span id="shopName">हाम्रो बजार</span></div><div class="sub">काठमाडौं, नेपाल · NPR</div></div><div>🌐 नेपाली</div></header>
+<main>
+<section class="hero"><h1>सबै सामान, सजिलो किनमेल!</h1><p id="slogan">सबै सामान एकै ठाउँमा</p></section>
+<input class="search" id="search" placeholder="🔎 सामान खोज्नुहोस्">
+<div class="trust"><div>🔒<br>Safe Payment</div><div>🚚<br>Fast Delivery</div><div>↩️<br>Easy Return</div><div>💵<br>Cash on Delivery</div></div>
+<div class="cats" id="cats"></div><div id="notice"></div>
+<h2>विशेष सामान</h2><section class="grid" id="grid"></section>
+</main>
+<div class="panel hidden" id="panel"></div>
+<nav><button onclick="closePanel();scrollTo(0,0)">🏠<br>घर</button><button onclick="showCart()">🧺<br>झोला (<span id="bag">0</span>)</button><button onclick="showTrack()">📦<br>मेरो order</button></nav>
+<script>
+// ⚠️ यहाँ Supabase को PUBLISHABLE key मात्र राख्नुहोस् (sb_publishable_... वा anon key)।
+// Secret / service_role key कहिल्यै नराख्नुहोस्।
+const SUPABASE_URL = "https://qzehldtyugaezsysnxzh.supabase.co";
+const PUBLISHABLE_KEY = "sb_publishable_iV8EQeOYApzi0F2ZHU6nEQ_I2cSJk4u";
+const FALLBACK = {shop_name:"हाम्रो बजार",slogan:"सबै सामान एकै ठाउँमा",delivery:100,free_delivery:0,tax_percent:0,
+ categories:[{name:"Kapada",slug:"kapada",emoji:"👕"}],
+ products:[{id:1,name:"बेड कभर सेट (सबै साइज)",slug:"bed-cover",category:"Kapada",price:2600,discount:0,offer_amount:100,stock_capped:10,photo:"https://hamro-bajar.streamlit.app/media/bed-cover.jpg",emoji:"🛏️",unit:"pcs"}]};
+let shop=FALLBACK, cart={}, activeCat="सबै";
+const $=id=>document.getElementById(id), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const finalPrice=p=>Math.max(0,(+p.price||0)*(1-(+p.discount||0)/100)-(+p.offer_amount||0));
+const money=n=>"रु. "+Math.round(+n||0).toLocaleString("en-IN");
+async function loadShop(){
+ if(PUBLISHABLE_KEY.includes("PASTE_")){$("notice").innerHTML='<div class="msg err">Publishable key राखेपछि पुरानो shop का सामान आफैं आउँछन्।</div>';render();return}
+ try{
+  const r=await fetch(SUPABASE_URL+"/rest/v1/rpc/public_shop",{method:"POST",headers:{apikey:PUBLISHABLE_KEY,"Content-Type":"application/json"},body:"{}"});
+  if(!r.ok)throw new Error(r.status);
+  const d=await r.json(); if(d&&Array.isArray(d.products)&&d.products.length)shop=d;
+ }catch(e){$("notice").innerHTML='<div class="msg err">सामान load भएन, फेरि खोल्नुहोस्।</div>'}
+ render();
+}
+function render(){
+ $("shopName").textContent=shop.shop_name||"हाम्रो बजार";$("slogan").textContent=shop.slogan||"";
+ const cats=["सबै",...new Set((shop.categories||[]).map(c=>c.name))];
+ $("cats").innerHTML=cats.map(c=>`<button class="cat ${c===activeCat?'on':''}" onclick="activeCat='${esc(c)}';render()">${esc(c)}</button>`).join("");
+ const q=$("search").value.trim().toLowerCase();
+ const items=(shop.products||[]).filter(p=>(activeCat==="सबै"||p.category===activeCat)&&(!q||p.name.toLowerCase().includes(q)));
+ $("grid").innerHTML=items.map(p=>`<article class="card" onclick="showItem(${p.id})">
+  ${p.photo?`<img src="${esc(p.photo)}" alt="">`:`<div style="font-size:64px;text-align:center">${esc(p.emoji||"🛍️")}</div>`}
+  <h3>${esc(p.name)}</h3><div class="old">${finalPrice(p)<p.price?money(p.price):""}</div>
+  <div class="price">${money(finalPrice(p))}</div>
+  <div>${p.stock_capped<=0?"❌ Stock सकियो":p.stock_capped<=3?"⚠️ मात्र "+p.stock_capped+" वटा बाँकी":"✅ उपलब्ध छ"}</div>
+  <button class="add" ${p.stock_capped<=0?"disabled":""} onclick="event.stopPropagation();add(${p.id})">झोलामा हाल्नुहोस्</button></article>`).join("")||"<p>सामान भेटिएन।</p>";
+ $("bag").textContent=Object.values(cart).reduce((a,b)=>a+b,0);
+}
+function add(id){const p=shop.products.find(x=>x.id===id);cart[id]=Math.min((cart[id]||0)+1,Math.max(0,p.stock_capped));render()}
+function totals(){let sub=0;for(const[id,q]of Object.entries(cart)){const p=shop.products.find(x=>x.id==id);if(p)sub+=finalPrice(p)*q}
+ const delivery=sub&&shop.free_delivery&&sub>=shop.free_delivery?0:(+shop.delivery||0);
+ const tax=sub*(+shop.tax_percent||0)/100;return{sub,delivery,tax,total:sub+delivery+tax}}
+function showItem(id){const p=shop.products.find(x=>x.id===id);const t=finalPrice(p)+(+shop.delivery||0);
+ openPanel(`<button onclick="closePanel()">✕</button><h2>${esc(p.name)}</h2>
+ ${p.photo?`<img src="${esc(p.photo)}" style="width:100%;border-radius:14px">`:""}
+ <div class="row"><span>मूल्य</span><b>${money(p.price)}</b></div>
+ ${p.offer_amount?`<div class="row"><span>Offer छुट</span><b>−${money(p.offer_amount)}</b></div>`:""}
+ <div class="row"><span>Delivery</span><b>${money(shop.delivery)}</b></div>
+ <div class="row total"><span>जम्मा</span><span>${money(t)}</span></div>
+ <button class="primary" onclick="add(${p.id});showCart()">झोलामा हालेर order गर्नुहोस्</button>`)}
+function showCart(){const t=totals();const rows=Object.entries(cart).map(([id,q])=>{const p=shop.products.find(x=>x.id==id);
+ return p?`<div class="row"><span>${esc(p.name)} × ${q}</span><b>${money(finalPrice(p)*q)}</b></div>`:""}).join("");
+ openPanel(`<button onclick="closePanel()">✕</button><h2>🧺 झोला</h2>${rows||"<p>झोला खाली छ।</p>"}
+ <div class="row"><span>Delivery</span><b>${money(t.delivery)}</b></div>
+ ${t.tax?`<div class="row"><span>Tax</span><b>${money(t.tax)}</b></div>`:""}
+ <div class="row total"><span>जम्मा</span><span>${money(t.total)}</span></div>
+ <p>💵 Cash on Delivery — सामान पाएपछि पैसा दिनुहोस्।</p>
+ <input id="name" placeholder="नाम"><input id="phone" inputmode="tel" placeholder="फोन नम्बर">
+ <textarea id="address" placeholder="ठेगाना (नेपाल)"></textarea>
+ <button class="primary" onclick="placeOrder()">Order गर्नुहोस्</button><div id="orderMsg"></div>`)}
+async function placeOrder(){
+ const name=$("name").value.trim(),phone=$("phone").value.trim(),address=$("address").value.trim();
+ if(!Object.keys(cart).length||!name||phone.length<7||address.length<3){$("orderMsg").innerHTML='<div class="msg err">नाम, फोन, ठेगाना र सामान चाहिन्छ।</div>';return}
+ const code="HB-"+Array.from({length:6},()=>"ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[Math.floor(Math.random()*32)]).join("");
+ const payload={name,phone,address,items:Object.entries(cart).map(([id,qty])=>({id:+id,qty})),payment_method:"cod",source:"html-auto"};
+ try{
+  const r=await fetch(SUPABASE_URL+"/rest/v1/html_orders",{method:"POST",
+   headers:{apikey:PUBLISHABLE_KEY,"Content-Type":"application/json",Prefer:"return=minimal"},
+   body:JSON.stringify({code,payload})});
+  if(!r.ok)throw new Error(await r.text());
+  cart={};render();
+  openPanel(`<h2>धन्यवाद! Order भयो।</h2><p>Order code: <b>${code}</b></p><p>हामी फोन गरेर पक्का गर्छौं। पैसा सामान पाएपछि दिनुहोस्।</p><button class="primary" onclick="closePanel()">हुन्छ</button>`);
+ }catch(e){$("orderMsg").innerHTML='<div class="msg err">Order गएन, फेरि प्रयास गर्नुहोस्।</div>'}
+}
+function showTrack(){openPanel(`<button onclick="closePanel()">✕</button><h2>📦 मेरो order</h2>
+ <p>Order को अवस्था पुरानो shop मा हेर्नुहोस्:</p>
+ <a href="https://hamro-bajar.streamlit.app/track"><button class="primary">Order हेर्नुहोस्</button></a>`)}
+function openPanel(h){$("panel").innerHTML=h;$("panel").classList.remove("hidden");scrollTo(0,0)}
+function closePanel(){$("panel").classList.add("hidden")}
+$("search").addEventListener("input",render);loadShop();
+</script></body></html>
