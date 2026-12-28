@@ -15,7 +15,7 @@ input,textarea,select{width:100%;padding:12px;border:1px solid #ccd8cc;border-ra
 label{font-size:13px;font-weight:700;color:#445}
 button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:11px 14px;font-weight:700}
 .primary{background:#128a43;color:#fff;width:100%}.ghost{background:#e5f3e8;color:#116b35}
-.danger{background:#fdecec;color:#a11}.small{padding:8px 11px;font-size:14px}
+.danger{background:#fdecec;color:#a11}.small{padding:8px 11px;font-size:14px}.editbtn{background:#128a43;color:#fff;width:100%;padding:12px;margin-top:8px}.delbtn{background:#fdecec;color:#a11;width:100%;padding:12px;margin-top:6px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0}
 .tabs{display:flex;gap:8px;margin:12px 0}.tabs button{flex:1;background:#e5f3e8;color:#116b35}
 .tabs button.on{background:#128a43;color:#fff}
@@ -61,10 +61,12 @@ let token="", me=null, shop={categories:[],products:[],delivery:100}, tab="items
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>\"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=n=>"रु. "+Math.round(+n||0).toLocaleString("en-IN");
-const mySlugs=()=>((me&&me.app_metadata&&me.app_metadata.categories)||[]);
-const myCats=()=>(shop.categories||[]).filter(c=>mySlugs().includes(c.slug));
+const mySlugs=()=>((me&&me.app_metadata&&me.app_metadata.categories)||[]).map(x=>String(x).trim().toLowerCase());
+const slugify=s=>String(s||"").trim().toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
+const catKeys=c=>[c.slug,c.name,slugify(c.name)].filter(Boolean).map(x=>String(x).trim().toLowerCase());
+const myCats=()=>(shop.categories||[]).filter(c=>catKeys(c).some(k=>mySlugs().includes(k)));
 const myCatNames=()=>myCats().map(c=>c.name);
-const myProducts=()=>(shop.products||[]).filter(p=>myCatNames().includes(p.category));
+const myProducts=()=>(shop.products||[]).filter(p=>myCatNames().includes(p.category)||mySlugs().includes(String(p.category||"").trim().toLowerCase())||mySlugs().includes(slugify(p.category)));
 function headers(extra){return Object.assign({apikey:PUBLISHABLE_KEY,"Content-Type":"application/json"},token?{Authorization:"Bearer "+token}:{},extra||{})}
 function notice(html,err){$("notice").innerHTML=html?`<div class="msg ${err?"err":""}">${html}</div>`:""}
 async function login(){
@@ -88,7 +90,7 @@ async function loadShop(){
  try{
   const r=await fetch(SUPABASE_URL+"/rest/v1/rpc/public_shop",{method:"POST",headers:headers(),body:"{}"});
   if(!r.ok)throw new Error(r.status);
-  shop=await r.json();
+  shop=await r.json(); if(Array.isArray(shop))shop=shop[0]||shop; if(typeof shop==="string"){try{shop=JSON.parse(shop)}catch(e){shop={categories:[],products:[]}}} shop.categories=shop.categories||[]; shop.products=shop.products||[];
  }catch(e){notice("सामान load भएन, फेरि प्रयास गर्नुहोस्।",1)}
  $("adminName").textContent="⚙️ Admin — "+((me.app_metadata&&me.app_metadata.name)||"");
  $("adminCats").innerHTML=myCats().map(c=>`<span class="chip">${esc(c.emoji||"🛍️")} ${esc(c.name)}</span>`).join("")||'<span class="chip">Category दिइएको छैन — Main लाई भन्नुहोस्</span>';
@@ -112,9 +114,9 @@ function renderItems(){
   <b>${esc(p.name)}</b><div class="sub">${esc(p.category)}</div>
   <div class="price">${money((+p.price||0)-(+p.offer_amount||0))}</div>
   <div class="sub">Stock: ${+p.stock_capped>=10?"10+":(+p.stock_capped||0)}</div>
-  <div class="row"><button class="ghost small" onclick="editProduct(${+p.id})">✏️ बदल्नुहोस्</button>
-  <button class="danger small" onclick="deleteProduct(${+p.id})">🗑️ मेट्नुहोस्</button></div></div>`).join("")}</div>`
-  :'<div class="card">तपाईंको category मा सामान छैन। ➕ सामान थप्नुहोस् बाट थप्नुहोस्।</div>';
+  <button class="editbtn" onclick="editProduct(${+p.id})">✏️ Edit गर्नुहोस्</button>
+  <button class="delbtn" onclick="deleteProduct(${+p.id})">🗑️ Delete गर्नुहोस्</button></div>`).join("")}</div>`
+  :`<div class="card"><b>तपाईंको category मा सामान देखिएन।</b><p class="sub">Category: ${esc(mySlugs().join(", ")||"दिइएको छैन")}</p><button class="primary" onclick="showTab('add')">➕ सामान थप्नुहोस्</button></div>`;
 }
 async function sendEdit(action,productId,slug,payload){
  const r=await fetch(SUPABASE_URL+"/rest/v1/html_admin_edits",{method:"POST",
@@ -132,7 +134,7 @@ function cancelEdit(){editingId=null;renderAddForm();showTab("items")}
 async function deleteProduct(id){
  const p=myProducts().find(x=>+x.id===id); if(!p)return;
  if(!confirm('"'+p.name+'" मेट्ने पक्का हो?'))return;
- const cat=myCats().find(c=>c.name===p.category); if(!cat)return;
+ const cat=myCats().find(c=>c.name===p.category||catKeys(c).includes(String(p.category||"").toLowerCase())); if(!cat)return;
  try{await sendEdit("delete",id,cat.slug,{name:p.name});
   notice("✅ मेटियो। पुरानो shop मा पुगेपछि customer लाई देखिँदैन।");
  }catch(e){notice("मेटिएन, फेरि प्रयास गर्नुहोस्।",1)}
@@ -140,11 +142,11 @@ async function deleteProduct(id){
 function renderAddForm(p){
  const cats=myCats();
  if(!cats.length){$("addBox").innerHTML="<p>Category दिइएको छैन — Main लाई भन्नुहोस्।</p>";return}
- const cur=p?cats.find(c=>c.name===p.category):null;
+ const cur=p?cats.find(c=>c.name===p.category||catKeys(c).includes(String(p.category||"").toLowerCase())):null;
  const photo=p&&p.photo&&p.photo.startsWith("https://")?p.photo:"";
  $("addBox").innerHTML=`<h2>${p?"✏️ सामान बदल्नुहोस्":"➕ नयाँ सामान थप्नुहोस्"}</h2>
  <label>सामानको नाम</label><input id="fName" value="${p?esc(p.name):""}">
- <label>Category (तपाईंको मात्र)</label><select id="fCat">${cats.map(c=>`<option value="${esc(c.slug)}"${cur&&c.slug===cur.slug?" selected":""}>${esc(c.name)}</option>`).join("")}</select>
+ <label>Category (तपाईंको मात्र)</label><select id="fCat">${cats.map(c=>`<option value="${esc(c.slug||slugify(c.name))}"${cur&&c.slug===cur.slug?" selected":""}>${esc(c.name)}</option>`).join("")}</select>
  <label>मूल्य (रु.)</label><input id="fPrice" type="number" min="0" value="${p?+p.price||0:""}">
  <label>Offer छुट (रु., छैन भने 0)</label><input id="fOffer" type="number" min="0" value="${p?+p.offer_amount||0:0}">
  <label>Delivery charge (रु.)</label><input id="fDelivery" type="number" min="0" value="${+shop.delivery||100}">
