@@ -5,28 +5,37 @@
 <title>हाम्रो बजार — Admin</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Noto Sans Devanagari",sans-serif;background:#f4f7f2;color:#17301f}
-header{position:sticky;top:0;z-index:5;background:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 1px 8px #0001}
-.logo{font-size:20px;font-weight:800;color:#116b35}.sub{font-size:12px;color:#667}
-main{max-width:900px;margin:auto;padding:14px 12px 90px}
-.card{background:#fff;border-radius:14px;padding:14px;box-shadow:0 1px 5px #0001;margin:10px 0}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.grid .card{margin:0}.grid img{width:100%;height:140px;object-fit:cover;border-radius:11px;background:#eef3ee}
-input,textarea,select{width:100%;padding:12px;border:1px solid #ccd8cc;border-radius:12px;font:inherit;margin:6px 0}
+header{position:sticky;top:0;z-index:5;background:#fff;padding:8px 10px;display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;align-items:center;box-shadow:0 1px 8px #0001}
+.logo{font-size:18px;font-weight:800;color:#116b35}.sub{font-size:12px;color:#667}
+main{max-width:1100px;margin:auto;padding:8px 8px 40px}
+h2{margin:4px 0 8px;font-size:19px}p{margin:6px 0}
+.card{background:#fff;border-radius:12px;padding:10px;box-shadow:0 1px 5px #0001;margin:6px 0}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.grid .card{margin:0}.grid img{width:100%;height:110px;object-fit:cover;border-radius:10px;background:#eef3ee;display:block;margin-bottom:6px}
+.thumb{height:110px;display:flex;align-items:center;justify-content:center;font-size:44px;background:#eef3ee;border-radius:10px;margin-bottom:6px}
+input,textarea,select{width:100%;padding:10px;border:1px solid #ccd8cc;border-radius:10px;font:inherit;margin:4px 0 8px}
 label{font-size:13px;font-weight:700;color:#445}
-button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:11px 14px;font-weight:700}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:10px 12px;font-weight:700}
+button:disabled{opacity:.55;cursor:default}
 .primary{background:#128a43;color:#fff;width:100%}.ghost{background:#e5f3e8;color:#116b35}
-.danger{background:#fdecec;color:#a11}.small{padding:8px 11px;font-size:14px}.editbtn{background:#128a43;color:#fff;width:100%;padding:12px;margin-top:8px}.delbtn{background:#fdecec;color:#a11;width:100%;padding:12px;margin-top:6px}
-.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0}
-.tabs{display:flex;gap:8px;margin:12px 0}.tabs button{flex:1;background:#e5f3e8;color:#116b35}
+.danger{background:#fdecec;color:#a11}.small{padding:7px 10px;font-size:14px}.editbtn{background:#128a43;color:#fff;width:100%;padding:11px;margin-top:7px}.delbtn{background:#fdecec;color:#a11;width:100%;padding:11px;margin-top:6px}
+.backbtn{background:#e5f3e8;color:#116b35;border-radius:999px;padding:7px 14px;margin-bottom:8px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:5px 0}
+.tabs{display:flex;gap:6px;margin:8px 0}.tabs button{flex:1;background:#e5f3e8;color:#116b35;padding:10px 4px}
 .tabs button.on{background:#128a43;color:#fff}
-.price{font-weight:800;color:#116b35}.msg{padding:12px;border-radius:12px;background:#e7f6eb;margin:10px 0}
-.err{background:#fdecec}.hidden{display:none}.chip{display:inline-block;background:#e5f3e8;border-radius:999px;padding:4px 10px;margin:2px;font-size:13px}
-.panel{position:fixed;inset:0;z-index:20;background:#fff;overflow:auto;padding:16px;max-width:900px;margin:auto}
-@media print{body>*{display:none!important}#invoicePrint{display:block!important;position:static;box-shadow:none;max-height:none}}
-@media(min-width:768px){.grid{grid-template-columns:repeat(3,1fr)}}
+.folders{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.folders button{background:#fff;color:#116b35;border:1px solid #cfe3d4;padding:8px 12px;border-radius:999px}
+.folders button.on{background:#128a43;color:#fff;border-color:#128a43}
+.price{font-weight:800;color:#116b35}.msg{padding:10px;border-radius:10px;background:#e7f6eb;margin:8px 0}
+.err{background:#fdecec}.hidden{display:none!important}.chip{display:inline-block;background:#e5f3e8;border-radius:999px;padding:3px 9px;margin:2px;font-size:13px}
+.panel{position:fixed;inset:0;z-index:20;background:#fff;overflow:auto;padding:12px;max-width:1100px;margin:auto}
+body.focus #adminCard,body.focus .tabs,body.focus #folderBox{display:none}
+@media print{body>*{display:none!important}#invoicePrint{display:block!important;position:static;box-shadow:none;max-height:none}.noPrint{display:none!important}}
+@media(min-width:768px){.grid{grid-template-columns:repeat(3,1fr)}.grid img,.thumb{height:140px}main{padding:12px 12px 40px}}
+@media(min-width:1024px){.grid{grid-template-columns:repeat(4,1fr)}body{font-size:16.5px}}
+@media(max-width:480px){.logo{font-size:16px}.sub{font-size:11px}header .small{padding:6px 8px;font-size:13px}.tabs button{font-size:13.5px}}
 </style></head><body>
-<header><div><div class="logo">🛒 हाम्रो बजार</div><div class="sub">Admin · काठमाडौं, नेपाल · NPR</div></div>
-<button class="ghost small hidden" id="logoutBtn" onclick="logout()">Logout</button></header>
+<header><div><div class="logo">🛒 हाम्रो बजार</div><div class="sub">Admin · काठमाडौं, नेपाल</div></div>
+<div style="display:flex;gap:6px;align-items:center"><button class="ghost small" onclick="showPref('lang')">🌐 नेपाली</button><button class="ghost small" onclick="showPref('cur')">$ NPR</button><button class="ghost small hidden" id="logoutBtn" onclick="logout()">Logout</button></div></header>
 <main>
 <section class="card" id="loginBox">
 <h2>🔐 Admin Login</h2>
@@ -34,12 +43,12 @@ button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:11px 14px
 <div id="loginMsg"></div>
 <label>Username</label><input id="username" autocomplete="username" autocapitalize="none">
 <label>Password</label><input id="password" type="password" autocomplete="current-password">
-<button class="primary" onclick="login()">Login गर्नुहोस्</button>
+<button class="primary" id="loginBtn" onclick="login()">Login गर्नुहोस्</button>
 </section>
 
 <section class="hidden" id="appBox">
-<div class="card"><b id="adminName"></b><div id="adminCats"></div>
-<p class="sub">तपाईंले आफ्नो category को सामान थप्न/बदल्न/मेट्न र आफ्नो category को invoice हेर्न/छाप्न मात्र सक्नुहुन्छ। Setting र Admin बनाउने अधिकार छैन।</p></div>
+<div class="card" id="adminCard"><b id="adminName"></b><div id="adminCats"></div>
+<p class="sub">आफ्नो category को सामान थप्न/बदल्न/मेट्न र आफ्नो category को invoice हेर्न/छाप्न मात्र सक्नुहुन्छ। Admin बनाउने अधिकार छैन।</p></div>
 <div id="notice"></div>
 <div id="confirmBox" class="card hidden" style="border:2px solid #e5a3a3"></div>
 <div class="tabs">
@@ -47,44 +56,95 @@ button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:11px 14px
 <button id="tabAdd" onclick="showTab('add')">➕ सामान थप्नुहोस्</button>
 <button id="tabInvoice" onclick="showTab('invoice')">🧾 Invoice</button>
 </div>
+<div id="folderBox" class="folders"></div>
 <div id="itemsBox"></div>
 <div id="addBox" class="card hidden"></div>
 <div id="invoiceBox" class="hidden"></div>
 </section>
 </main>
+<div class="panel hidden" id="prefBox"></div>
 <div class="panel hidden" id="invoicePrint"></div>
 <script>
 // Publishable key मात्र — secret key कहिल्यै यहाँ नराख्नुहोस्।
 const SUPABASE_URL = "https://qzehldtyugaezsysnxzh.supabase.co";
 const PUBLISHABLE_KEY = "sb_publishable_iV8EQeOYApzi0F2ZHU6nEQ_I2cSJk4u";
 // Token memory मा मात्र: page बन्द/refresh भए फेरि password चाहिन्छ।
-let token="", me=null, shop={categories:[],products:[],delivery:100}, tab="items", invoices=[], editingId=null, pendingDelete=null;
+let token="", me=null, shop={categories:[],products:[],delivery:100}, tab="items", invoices=[], invoicesLoaded=false, editingId=null, pendingDelete=null, folder="सबै", busy=false;
 try{history.scrollRestoration="manual"}catch(e){}
+/* Back/forward cache बाट फर्किँदा पनि password फेरि चाहिन्छ। */
+window.addEventListener("pageshow",e=>{if(e.persisted)location.reload()});
 /* हरेक click पछि नयाँ display माथिबाटै खुल्छ: तुरुन्तै + layout सकिएपछि फेरि। */
 function goTop(){window.scrollTo(0,0);requestAnimationFrame(()=>window.scrollTo(0,0))}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>\"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=n=>"रु. "+Math.round(+n||0).toLocaleString("en-IN");
+const FALLBACK_IMG="data:image/svg+xml;charset=utf-8,"+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='400' height='300'><rect fill='#eef3ee' width='100%' height='100%'/><text x='50%' y='58%' font-size='72' text-anchor='middle'>🛍️</text></svg>").replace(/'/g,"%27");
+function fmtDate(iso){try{return new Intl.DateTimeFormat("ne-NP",{timeZone:"Asia/Kathmandu",year:"numeric",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}).format(new Date(iso))}catch(e){return String(iso||"").slice(0,16).replace("T"," ")}}
 const mySlugs=()=>((me&&me.app_metadata&&me.app_metadata.categories)||[]).map(x=>String(x).trim().toLowerCase());
 const slugify=s=>String(s||"").trim().toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
 const catKeys=c=>[c.slug,c.name,slugify(c.name)].filter(Boolean).map(x=>String(x).trim().toLowerCase());
 const myCats=()=>(shop.categories||[]).filter(c=>catKeys(c).some(k=>mySlugs().includes(k)));
 const myCatNames=()=>myCats().map(c=>c.name);
-const myProducts=()=>(shop.products||[]).filter(p=>myCatNames().includes(p.category)||mySlugs().includes(String(p.category||"").trim().toLowerCase())||mySlugs().includes(slugify(p.category)));
+const inMyCat=catName=>myCatNames().includes(catName)||mySlugs().includes(String(catName||"").trim().toLowerCase())||mySlugs().includes(slugify(catName));
+const myProducts=()=>(shop.products||[]).filter(p=>inMyCat(p.category));
 function headers(extra){return Object.assign({apikey:PUBLISHABLE_KEY,"Content-Type":"application/json"},token?{Authorization:"Bearer "+token}:{},extra||{})}
 function notice(html,err){$("notice").innerHTML=html?`<div class="msg ${err?"err":""}">${html}</div>`:""}
+/* --- Back = अघिल्लो display: हरेक folder/tab/edit/delete/invoice/pref history मा --- */
+function go(state){history.pushState(state,"");apply(state)}
+function replaceGo(state){history.replaceState(state,"");apply(state)}
+function goBack(){history.back()}
+window.addEventListener("popstate",e=>apply(e.state||{v:token?"tab":"login",t:"items"}));
+try{history.replaceState({v:"login"},"")}catch(e){}
+function apply(s){
+ if(!s||typeof s!=="object")s={v:"login"};
+ if(s.v==="pref"){showPrefPanel(s.k);return}
+ $("prefBox").classList.add("hidden");
+ if(!token){ /* Login नभई कुनै display खुल्दैन। */
+  document.body.classList.remove("focus");
+  $("invoicePrint").classList.add("hidden");
+  $("appBox").classList.add("hidden");$("loginBox").classList.remove("hidden");
+  $("logoutBtn").classList.add("hidden");goTop();return;
+ }
+ if(s.v==="tab")showTabView(s.t||"items",s.fresh);
+ else if(s.v==="folder"){folder=s.f||"सबै";showTabView("items")}
+ else if(s.v==="edit")editView(s.id);
+ else if(s.v==="confirm")deleteView(s.id);
+ else if(s.v==="invoiceDetail")invoiceView(s.idx);
+ else showTabView("items");
+}
+function showPref(k){go({v:"pref",k:k})}
+function showPrefPanel(k){
+ const b=$("prefBox");
+ b.innerHTML='<button class="backbtn" onclick="goBack()">← पछाडि</button>'
+  +(k==="lang"?"<h2>भाषा</h2><p>✓ नेपाली (अहिले यही छ)</p><p>English / العربية — पुरानो shop मा मिल्छ।</p>"
+              :"<h2>$ Currency</h2><p>✓ NPR (अहिले यही छ)</p><p>मूल्य रु. मा देखिन्छ।</p>");
+ b.classList.remove("hidden");b.scrollTop=0;goTop();
+}
+function expireSession(){
+ token="";me=null;editingId=null;pendingDelete=null;
+ $("password").value="";
+ $("loginMsg").innerHTML='<div class="msg err">Session सकियो। फेरि password हालेर Login गर्नुहोस्।</div>';
+ replaceGo({v:"login"});
+}
 async function login(){
- const u=$("username").value.trim().toLowerCase(), pw=$("password").value;
+ if(busy)return;
+ const u=$("username").value.trim().toLowerCase().replace(/@hamrobajar\.local$/,""), pw=$("password").value;
  if(!u||!pw){$("loginMsg").innerHTML='<div class="msg err">Username र password चाहिन्छ।</div>';goTop();return}
+ busy=true;$("loginBtn").disabled=true;
  try{
   const r=await fetch(SUPABASE_URL+"/auth/v1/token?grant_type=password",{method:"POST",headers:headers(),body:JSON.stringify({email:u+"@hamrobajar.local",password:pw})});
   const d=await r.json().catch(()=>({}));
   if(!r.ok||!d.access_token)throw new Error("login");
-  if(!d.user||!d.user.app_metadata||d.user.app_metadata.role!=="html_admin")throw new Error("role");
+  if(!d.user||!d.user.app_metadata||d.user.app_metadata.role!=="html_admin"){
+   /* Main वा अरू role यहाँ खुल्दैन: पाएको token तुरुन्तै बन्द। */
+   try{await fetch(SUPABASE_URL+"/auth/v1/logout",{method:"POST",headers:{apikey:PUBLISHABLE_KEY,"Content-Type":"application/json",Authorization:"Bearer "+d.access_token}})}catch(e){}
+   throw new Error("role");
+  }
   token=d.access_token; me=d.user; $("password").value="";
   $("loginBox").classList.add("hidden");$("appBox").classList.remove("hidden");$("logoutBtn").classList.remove("hidden");
-  await loadShop(); showTab("items");
+  await loadShop(); replaceGo({v:"tab",t:"items"});
  }catch(e){token="";me=null;$("loginMsg").innerHTML='<div class="msg err">Login भएन। Username/password जाँच्नुहोस्।</div>';goTop()}
+ busy=false;$("loginBtn").disabled=false;
 }
 async function logout(){
  try{await fetch(SUPABASE_URL+"/auth/v1/logout",{method:"POST",headers:headers()})}catch(e){}
@@ -93,35 +153,54 @@ async function logout(){
 async function loadShop(){
  try{
   const r=await fetch(SUPABASE_URL+"/rest/v1/rpc/public_shop",{method:"POST",headers:headers(),body:"{}"});
+  if(r.status===401){expireSession();return}
   if(!r.ok)throw new Error(r.status);
   shop=await r.json(); if(Array.isArray(shop))shop=shop[0]||shop; if(typeof shop==="string"){try{shop=JSON.parse(shop)}catch(e){shop={categories:[],products:[]}}} shop.categories=shop.categories||[]; shop.products=shop.products||[];
- }catch(e){notice("सामान load भएन, फेरि प्रयास गर्नुहोस्।",1)}
- $("adminName").textContent="⚙️ Admin — "+((me.app_metadata&&me.app_metadata.name)||"");
+  notice("");
+ }catch(e){if(token)notice('सामान load भएन। <button class="ghost small" onclick="loadShop()">फेरि प्रयास गर्नुहोस्</button>',1)}
+ if(folder!=="सबै"&&!myCatNames().includes(folder))folder="सबै";
+ $("adminName").textContent="👤 Admin — "+((me&&me.app_metadata&&me.app_metadata.name)||"");
  $("adminCats").innerHTML=myCats().map(c=>`<span class="chip">${esc(c.emoji||"🛍️")} ${esc(c.name)}</span>`).join("")||'<span class="chip">Category दिइएको छैन — Main लाई भन्नुहोस्</span>';
- renderAddForm(); renderItems();
+ renderFolders(); renderAddForm(); renderItems();
 }
-function showTab(t){
- tab=t; pendingDelete=null; $("confirmBox").classList.add("hidden");
+function showTab(t){go({v:"tab",t:t,fresh:1})}
+function showTabView(t,fresh){
+ tab=t; pendingDelete=null; notice("");
+ document.body.classList.remove("focus");
+ $("confirmBox").classList.add("hidden");
+ $("invoicePrint").classList.add("hidden");
  $("tabItems").classList.toggle("on",t==="items");
  $("tabAdd").classList.toggle("on",t==="add");
  $("tabInvoice").classList.toggle("on",t==="invoice");
+ $("folderBox").classList.toggle("hidden",t!=="items");
  $("itemsBox").classList.toggle("hidden",t!=="items");
  $("addBox").classList.toggle("hidden",t!=="add");
  $("invoiceBox").classList.toggle("hidden",t!=="invoice");
- if(t==="items")renderItems();
- if(t==="invoice")loadInvoices();
+ if(t==="items"){renderFolders();renderItems()}
+ if(t==="add"){editingId=null;renderAddForm()}
+ if(t==="invoice"&&(fresh||!invoicesLoaded))loadInvoices();
  goTop();
 }
+function openFolder(f){go({v:"folder",f:f})}
+function openFolderByIdx(i){go({v:"folder",f:i<0?"सबै":(myCats()[i]||{}).name||"सबै"})}
+function renderFolders(){
+ const cats=myCats(), items=myProducts();
+ $("folderBox").innerHTML=cats.length
+  ?`<button class="${folder==="सबै"?"on":""}" onclick="openFolderByIdx(-1)">📁 सबै (${items.length})</button>`
+   +cats.map((c,i)=>`<button class="${folder===c.name?"on":""}" onclick="openFolderByIdx(${i})">${esc(c.emoji||"📁")} ${esc(c.name)} (${items.filter(p=>p.category===c.name).length})</button>`).join("")
+  :"";
+}
 function renderItems(){
- const items=myProducts();
+ const all=myProducts();
+ const items=folder==="सबै"?all:all.filter(p=>p.category===folder);
  $("itemsBox").innerHTML=items.length?`<div class="grid">${items.map(p=>`<div class="card">
-  ${p.photo?`<img src="${esc(p.photo)}" alt="" onerror="this.onerror=null;this.src='bed-cover.jpg'">`:`<div style="font-size:44px;text-align:center;padding:28px">${esc(p.emoji||"🛍️")}</div>`}
+  ${p.photo&&String(p.photo).startsWith("https://")?`<img src="${esc(p.photo)}" alt="" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'">`:`<div class="thumb">${esc(p.emoji||"🛍️")}</div>`}
   <b>${esc(p.name)}</b><div class="sub">${esc(p.category)}</div>
   <div class="price">${money((+p.price||0)-(+p.offer_amount||0))}</div>
   <div class="sub">Stock: ${+p.stock_capped>=10?"10+":(+p.stock_capped||0)}</div>
   <button class="editbtn" onclick="editProduct(${+p.id})">✏️ Edit गर्नुहोस्</button>
   <button class="delbtn" onclick="deleteProduct(${+p.id})">🗑️ Delete गर्नुहोस्</button></div>`).join("")}</div>`
-  :`<div class="card"><b>तपाईंको category मा सामान देखिएन।</b><p class="sub">Category: ${esc(mySlugs().join(", ")||"दिइएको छैन")}</p><button class="primary" onclick="showTab('add')">➕ सामान थप्नुहोस्</button></div>`;
+  :`<div class="card"><b>${folder==="सबै"?"तपाईंको category मा सामान देखिएन।":esc(folder)+" मा सामान छैन।"}</b><p class="sub">Category: ${esc(mySlugs().join(", ")||"दिइएको छैन")}</p><button class="primary" onclick="showTab('add')">➕ सामान थप्नुहोस्</button></div>`;
 }
 async function sendEdit(action,productId,slug,payload){
  const r=await fetch(SUPABASE_URL+"/rest/v1/html_admin_edits",{method:"POST",
@@ -129,112 +208,135 @@ async function sendEdit(action,productId,slug,payload){
   body:JSON.stringify({admin_id:me.id,username:(me.email||"").split("@")[0],
    admin_categories:mySlugs(),action:action,product_id:productId,
    category_slug:slug,payload:payload})});
+ if(r.status===401){expireSession();throw new Error("session")}
  if(!r.ok)throw new Error(await r.text());
 }
-function editProduct(id){
- const p=myProducts().find(x=>+x.id===id); if(!p)return;
- editingId=id; renderAddForm(p); showTab("add"); goTop();
+function editProduct(id){go({v:"edit",id:id})}
+function editView(id){
+ const p=myProducts().find(x=>+x.id===+id); if(!p){showTabView("items");return}
+ editingId=+id; tab="add"; notice("");
+ document.body.classList.add("focus");
+ $("confirmBox").classList.add("hidden");$("invoicePrint").classList.add("hidden");
+ $("folderBox").classList.add("hidden");$("itemsBox").classList.add("hidden");$("invoiceBox").classList.add("hidden");
+ renderAddForm(p); $("addBox").classList.remove("hidden"); goTop();
 }
-function cancelEdit(){editingId=null;renderAddForm();showTab("items")}
-function deleteProduct(id){
- const p=myProducts().find(x=>+x.id===id); if(!p)return;
- pendingDelete=id;
- $("confirmBox").innerHTML=`<h2>🗑️ मेट्ने पक्का हो?</h2><p><b>${esc(p.name)}</b> मेटिन्छ।</p>
- <button class="delbtn" onclick="confirmDelete()">हो, मेट्नुहोस्</button>
+function cancelEdit(){goBack()}
+function deleteProduct(id){go({v:"confirm",id:id})}
+function deleteView(id){
+ const p=myProducts().find(x=>+x.id===+id); if(!p){showTabView("items");return}
+ pendingDelete=+id; notice("");
+ document.body.classList.add("focus");
+ $("confirmBox").innerHTML=`<button class="backbtn" onclick="goBack()">← पछाडि</button><h2>🗑️ मेट्ने पक्का हो?</h2><p><b>${esc(p.name)}</b> मेटिन्छ।</p>
+ <button class="delbtn" id="confirmDelBtn" onclick="confirmDelete()">हो, मेट्नुहोस्</button>
  <button class="ghost" style="width:100%;margin-top:8px" onclick="cancelDelete()">रद्द गर्नुहोस्</button>`;
- $("itemsBox").classList.add("hidden");$("addBox").classList.add("hidden");$("invoiceBox").classList.add("hidden");
+ $("folderBox").classList.add("hidden");$("itemsBox").classList.add("hidden");$("addBox").classList.add("hidden");$("invoiceBox").classList.add("hidden");$("invoicePrint").classList.add("hidden");
  $("confirmBox").classList.remove("hidden"); goTop();
 }
-function cancelDelete(){showTab("items")}
+function cancelDelete(){goBack()}
 async function confirmDelete(){
- const id=pendingDelete, p=myProducts().find(x=>+x.id===id); if(!p){showTab("items");return}
+ if(busy)return;
+ const id=pendingDelete, p=myProducts().find(x=>+x.id===id); if(!p){replaceGo({v:"tab",t:"items"});return}
  const cat=myCats().find(c=>c.name===p.category||catKeys(c).includes(String(p.category||"").toLowerCase()));
- if(!cat){showTab("items");notice("मेटिएन, फेरि प्रयास गर्नुहोस्।",1);goTop();return}
- try{await sendEdit("delete",id,cat.slug,{name:p.name});
-  showTab("items"); notice("✅ मेटियो। पुरानो shop मा पुगेपछि customer लाई देखिँदैन।"); goTop();
- }catch(e){showTab("items");notice("मेटिएन, फेरि प्रयास गर्नुहोस्।",1);goTop()}
+ if(!cat){replaceGo({v:"tab",t:"items"});notice("मेटिएन, फेरि प्रयास गर्नुहोस्।",1);goTop();return}
+ busy=true;const btn=$("confirmDelBtn");if(btn)btn.disabled=true;
+ try{await sendEdit("delete",id,cat.slug||slugify(cat.name),{name:p.name});
+  replaceGo({v:"tab",t:"items"}); notice("✅ मेटियो। पुरानो shop मा पुगेपछि customer लाई देखिँदैन।"); goTop();
+ }catch(e){if(token){replaceGo({v:"tab",t:"items"});notice("मेटिएन, फेरि प्रयास गर्नुहोस्।",1);goTop()}}
+ busy=false;
 }
 function renderAddForm(p){
  const cats=myCats();
- if(!cats.length){$("addBox").innerHTML="<p>Category दिइएको छैन — Main लाई भन्नुहोस्।</p>";return}
+ if(!cats.length){$("addBox").innerHTML='<button class="backbtn" onclick="goBack()">← पछाडि</button><p>Category दिइएको छैन — Main लाई भन्नुहोस्।</p>';return}
  const cur=p?cats.find(c=>c.name===p.category||catKeys(c).includes(String(p.category||"").toLowerCase())):null;
- const photo=p&&p.photo&&p.photo.startsWith("https://")?p.photo:"";
- $("addBox").innerHTML=`<h2>${p?"✏️ सामान बदल्नुहोस्":"➕ नयाँ सामान थप्नुहोस्"}</h2><div id="formMsg"></div>
+ const photo=p&&p.photo&&String(p.photo).startsWith("https://")?p.photo:"";
+ $("addBox").innerHTML=`<button class="backbtn" onclick="goBack()">← पछाडि</button><h2>${p?"✏️ सामान बदल्नुहोस्":"➕ नयाँ सामान थप्नुहोस्"}</h2><div id="formMsg"></div>
  <label>सामानको नाम</label><input id="fName" value="${p?esc(p.name):""}">
- <label>Category (तपाईंको मात्र)</label><select id="fCat">${cats.map(c=>`<option value="${esc(c.slug||slugify(c.name))}"${cur&&c.slug===cur.slug?" selected":""}>${esc(c.name)}</option>`).join("")}</select>
- <label>मूल्य (रु.)</label><input id="fPrice" type="number" min="0" value="${p?+p.price||0:""}">
- <label>Offer छुट (रु., छैन भने 0)</label><input id="fOffer" type="number" min="0" value="${p?+p.offer_amount||0:0}">
- <label>Delivery charge (रु.)</label><input id="fDelivery" type="number" min="0" value="${+shop.delivery||100}">
- <label>Stock${p?" (खाली छोडे पुरानै रहन्छ)":""}</label><input id="fStock" type="number" min="0" value="${p?"":0}" placeholder="${p?"अहिले "+(+p.stock_capped>=10?"10+":(+p.stock_capped||0)):""}">
+ <label>Category (तपाईंको मात्र)</label><select id="fCat">${cats.map(c=>`<option value="${esc(c.slug||slugify(c.name))}"${cur&&(c.slug||slugify(c.name))===(cur.slug||slugify(cur.name))?" selected":""}>${esc(c.name)}</option>`).join("")}</select>
+ <label>मूल्य (रु.)</label><input id="fPrice" type="number" min="0" step="any" inputmode="decimal" value="${p?+p.price||0:""}">
+ <label>Offer छुट (रु., छैन भने 0)</label><input id="fOffer" type="number" min="0" step="any" inputmode="decimal" value="${p?+p.offer_amount||0:0}">
+ <div class="row"><span class="sub">Delivery charge (Main ले मिलाएको)</span><b>${money(+shop.delivery||100)}</b></div>
+ <label>Stock${p?" (खाली छोडे पुरानै रहन्छ)":""}</label><input id="fStock" type="number" min="0" inputmode="numeric" value="${p?"":0}" placeholder="${p?"अहिले "+(+p.stock_capped>=10?"10+":(+p.stock_capped||0)):""}">
  <label>Photo link (https://…${p?", खाली छोडे पुरानै photo रहन्छ":", खाली भए पनि हुन्छ"})</label><input id="fPhoto" placeholder="https://" value="${esc(photo)}">
- <button class="primary" onclick="saveProduct()">${p?"बदल्नुहोस्":"सामान थप्नुहोस्"}</button>
+ <button class="primary" id="saveBtn" onclick="saveProduct()">${p?"बदल्नुहोस्":"सामान थप्नुहोस्"}</button>
  ${p?'<button class="ghost" style="width:100%;margin-top:8px" onclick="cancelEdit()">रद्द गर्नुहोस्</button>':""}`;
 }
 async function saveProduct(){
+ if(busy)return;
  const name=$("fName").value.trim(), slug=$("fCat").value;
  const price=parseFloat($("fPrice").value), offer=parseFloat($("fOffer").value)||0;
- const delivery=parseFloat($("fDelivery").value);
  const stockRaw=$("fStock").value.trim();
  const stock=stockRaw===""?(editingId?null:0):parseInt(stockRaw);
  const photo=$("fPhoto").value.trim();
- const bad=m=>{$("formMsg").innerHTML=`<div class="msg err">${m}</div>`;goTop()};
+ const bad=m=>{if(!token)return;$("formMsg").innerHTML=`<div class="msg err">${m}</div>`;goTop()};
  if(!name)return bad("नाम चाहिन्छ।");
  if(!(price>=0))return bad("मूल्य ठीक हाल्नुहोस्।");
  if(offer<0||offer>price)return bad("Offer छुट मूल्यभन्दा बढी हुनु हुँदैन।");
- if(!(delivery>=0))return bad("Delivery charge ठीक हाल्नुहोस्।");
  if(stock!==null&&!(stock>=0))return bad("Stock ठीक हाल्नुहोस्।");
  if(photo&&!photo.startsWith("https://"))return bad("Photo link https:// बाट सुरु हुनुपर्छ।");
+ busy=true;const btn=$("saveBtn");if(btn)btn.disabled=true;
  try{
   await sendEdit(editingId?"edit":"add",editingId,slug,
-   {name:name,price:price,offer_amount:offer,delivery:delivery,
+   {name:name,price:price,offer_amount:offer,delivery:+shop.delivery||100,
     stock:stock,photo:photo||(editingId?null:"")});
-  const wasEdit=!!editingId; editingId=null; renderAddForm(); showTab("items");
+  const wasEdit=!!editingId; editingId=null; renderAddForm();
+  replaceGo({v:"tab",t:"items"});
   notice(wasEdit?"✅ सामान बदलियो। पुरानो shop मा पुगेपछि customer लाई देखिन्छ।"
                :"✅ सामान थपियो। पुरानो shop मा पुगेपछि customer लाई देखिन्छ।"); goTop();
  }catch(e){bad("भएन, फेरि प्रयास गर्नुहोस्।")}
+ busy=false;const b2=$("saveBtn");if(b2)b2.disabled=false;
 }
 async function loadInvoices(){
  $("invoiceBox").innerHTML="<p>Invoice लोड हुँदै…</p>";
  try{
   const r=await fetch(SUPABASE_URL+"/rest/v1/html_orders?select=code,payload,created_at&order=created_at.desc&limit=100",{headers:headers()});
+  if(r.status===401){expireSession();return}
   if(!r.ok)throw new Error(r.status);
-  const rows=await r.json(), names=myCatNames();
+  const rows=await r.json(); invoicesLoaded=true;
   const byId={}; (shop.products||[]).forEach(p=>byId[p.id]=p);
-  invoices=rows.map(o=>({o:o,items:((o.payload&&o.payload.items)||[]).filter(i=>byId[i.id]&&names.includes(byId[i.id].category))}))
+  invoices=rows.map(o=>({o:o,items:((o.payload&&o.payload.items)||[]).filter(i=>byId[i.id]&&inMyCat(byId[i.id].category))}))
    .filter(x=>x.items.length);
   $("invoiceBox").innerHTML=invoices.map((x,idx)=>`<div class="card">
-   <div class="row"><b>🧾 ${esc(x.o.code)}</b><span class="sub">${esc((x.o.created_at||"").slice(0,16).replace("T"," "))}</span></div>
+   <div class="row"><b>🧾 ${esc(x.o.code)}</b><span class="sub">${esc(fmtDate(x.o.created_at))}</span></div>
    ${x.items.map(i=>`<div class="row"><span>${esc(i.name||"")} × ${+i.qty||0}</span><b>${money((+i.price||0)*(+i.qty||0))}</b></div>`).join("")}
    <button class="ghost small" onclick="openInvoice(${idx})">🧾 Invoice हेर्नुहोस् / छाप्नुहोस्</button></div>`).join("")
    ||"<p>तपाईंको category को invoice छैन।</p>";
   if(tab==="invoice")goTop();
- }catch(e){$("invoiceBox").innerHTML='<div class="msg err">Invoice load भएन।</div>';if(tab==="invoice")goTop()}
+ }catch(e){if(token){$("invoiceBox").innerHTML='<div class="msg err">Invoice load भएन।</div>';if(tab==="invoice")goTop()}}
 }
 function invoiceHtml(x){
  const p=x.o.payload||{};
  const sub=x.items.reduce((a,i)=>a+(+i.price||0)*(+i.qty||0),0);
  return `<div class="row"><h2>🧾 हाम्रो बजार — Invoice</h2></div>
- <p><b>Order:</b> ${esc(x.o.code)}<br><b>मिति:</b> ${esc((x.o.created_at||"").slice(0,16).replace("T"," "))}
+ <p><b>Order:</b> ${esc(x.o.code)}<br><b>मिति:</b> ${esc(fmtDate(x.o.created_at))}
  <br><b>नाम:</b> ${esc(p.name||"")}<br><b>फोन:</b> ${esc(p.phone||"")}<br><b>ठेगाना:</b> ${esc(p.address||"")}
  <br><b>Payment:</b> ${esc(p.payment_method||"cod")}</p>
  ${x.items.map(i=>`<div class="row"><span>${esc(i.name||"")} × ${+i.qty||0}</span><b>${money((+i.price||0)*(+i.qty||0))}</b></div>`).join("")}
  <hr><div class="row"><b>जम्मा (तपाईंको category)</b><b>${money(sub)}</b></div>`;
 }
-function openInvoice(idx){
- const x=invoices[idx]; if(!x)return;
- $("invoicePrint").innerHTML=invoiceHtml(x)+`<div class="row">
+function openInvoice(idx){go({v:"invoiceDetail",idx:idx})}
+function invoiceView(idx){
+ const x=invoices[idx]; if(!x){showTabView("invoice");return}
+ tab="invoice"; notice("");
+ document.body.classList.remove("focus");
+ $("confirmBox").classList.add("hidden");
+ $("folderBox").classList.add("hidden");$("itemsBox").classList.add("hidden");$("addBox").classList.add("hidden");
+ $("invoiceBox").classList.remove("hidden");
+ $("tabItems").classList.remove("on");$("tabAdd").classList.remove("on");$("tabInvoice").classList.add("on");
+ $("invoicePrint").innerHTML='<button class="backbtn noPrint" onclick="goBack()">← पछाडि</button>'+invoiceHtml(x)+`<div class="row noPrint">
  <button class="primary" style="width:auto" onclick="printInvoice()">🖨️ छाप्नुहोस्</button>
- <button class="ghost" onclick="downloadInvoice(${idx})">⬇️ Download</button>
+ <button class="ghost" onclick="downloadInvoice(${+idx})">⬇️ Download</button>
  <button class="ghost" onclick="closeInvoice()">✕ बन्द</button></div>`;
  $("invoicePrint").classList.remove("hidden");$("invoicePrint").scrollTop=0;goTop();
 }
-function closeInvoice(){$("invoicePrint").classList.add("hidden");goTop()}
+function closeInvoice(){goBack()}
 function printInvoice(){$("invoicePrint").scrollTop=0;window.print()}
 function downloadInvoice(idx){
  const x=invoices[idx]; if(!x)return; $("invoicePrint").scrollTop=0;
- const blob=new Blob(["<!doctype html><html lang='ne'><meta charset='utf-8'><body>"+invoiceHtml(x)+"</body></html>"],{type:"text/html"});
+ const doc="<!doctype html><html lang='ne'><head><meta charset='utf-8'><title>Invoice "+esc(x.o.code)+"</title><style>body{font-family:system-ui,sans-serif;padding:16px;color:#17301f}.row{display:flex;justify-content:space-between;gap:10px;padding:5px 0}h2{margin:4px 0 8px}</style></head><body>"+invoiceHtml(x)+"</body></html>";
+ const blob=new Blob([doc],{type:"text/html"});
  const a=document.createElement("a");a.href=URL.createObjectURL(blob);
  a.download="invoice-"+x.o.code+".html";a.click();URL.revokeObjectURL(a.href);
 }
 $("password").addEventListener("keydown",e=>{if(e.key==="Enter")login()});
+$("username").addEventListener("keydown",e=>{if(e.key==="Enter")login()});
 </script></body></html>

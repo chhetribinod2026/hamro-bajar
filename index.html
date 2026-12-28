@@ -7,7 +7,7 @@
 header{position:sticky;top:0;z-index:5;background:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 1px 8px #0001}
 .logo{font-size:21px;font-weight:800;color:#116b35}.sub{font-size:12px;color:#667}
 main{max-width:760px;margin:auto;padding:12px 12px 150px}
-.hero{background:linear-gradient(135deg,#128a43,#0b5c2c);color:#fff;border-radius:18px;padding:18px}
+.hero{background:linear-gradient(135deg,#128a43,#0b5c2c);color:#fff;border-radius:18px;padding:18px;cursor:pointer}
 .hero h1{margin:0 0 6px;font-size:24px}.hero p{margin:0;opacity:.92}
 input,textarea,select{width:100%;padding:12px;border:1px solid #ccd8cc;border-radius:12px;font:inherit;margin:6px 0}
 .search{margin:12px 0}.trust{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;text-align:center;font-size:12px}
@@ -19,8 +19,9 @@ input,textarea,select{width:100%;padding:12px;border:1px solid #ccd8cc;border-ra
 button{font:inherit;cursor:pointer}.add,.primary{width:100%;border:0;background:#128a43;color:#fff;border-radius:12px;padding:12px;font-weight:700}
 .add:disabled{background:#aaa}.cardqty{display:flex;align-items:center;justify-content:space-between;background:#e7f6eb;border:1px solid #bfe3cc;border-radius:12px;padding:5px}.cardqty button{width:38px;height:36px;border:0;background:#128a43;color:#fff;border-radius:9px;font-size:16px;font-weight:800;line-height:1}.cardqty button:disabled{background:#aaa}.cardqty b{font-size:17px;min-width:28px;text-align:center}.minicart{position:fixed;bottom:66px;left:12px;right:12px;max-width:736px;margin:auto;z-index:7;background:#0b5c2c;color:#fff;border-radius:14px;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 4px 18px #0004;font-size:14px}.minicart button{border:0;background:#ffd43b;color:#17301f;border-radius:10px;padding:9px 12px;font-weight:800;white-space:nowrap}:root{--header-h:64px;--panel-pad:16px}html{scroll-padding-top:calc(var(--header-h) + 8px)}body.panel-open{overflow:hidden}.panel{position:fixed;top:calc(var(--header-h) + 6px);left:0;right:0;bottom:auto;z-index:9;background:#fff;border-radius:0 0 20px 20px;max-height:calc(100vh - var(--header-h) - 14px);max-height:calc(100dvh - var(--header-h) - 14px);overflow:auto;overscroll-behavior:contain;padding:var(--panel-pad);box-shadow:0 8px 24px #0003;scroll-margin-top:calc(var(--header-h) + 6px)}.paneltop{position:sticky;top:calc(-1 * var(--panel-pad));z-index:2;display:flex;justify-content:space-between;gap:8px;background:#fff;margin:calc(-1 * var(--panel-pad)) calc(-1 * var(--panel-pad)) 10px;padding:10px var(--panel-pad)}.backbtn{border:0;background:#e5f3e8;color:#116b35;border-radius:999px;padding:8px 14px;font-weight:700}.trust div{cursor:pointer}.card{cursor:pointer}.logo,.lang{cursor:pointer}#cats,#gridTitle{scroll-margin-top:calc(var(--header-h) + 6px)}
 .hidden{display:none}.row{display:flex;justify-content:space-between;gap:10px;padding:7px 0}.total{font-size:19px;font-weight:800}
-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:grid;grid-template-columns:1fr 1fr 1fr;text-align:center;padding:10px;box-shadow:0 -1px 8px #0002;z-index:6}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:grid;grid-template-columns:repeat(4,1fr);text-align:center;padding:10px;box-shadow:0 -1px 8px #0002;z-index:6}
 nav button{border:0;background:none}.qty{display:inline-flex;align-items:center;gap:6px}.qty button{width:32px;height:32px;border:1px solid #cfe3d4;background:#eef7f0;border-radius:9px;font-size:15px;line-height:1}.qty button:disabled{opacity:.35}.qty b{min-width:20px;text-align:center}.del{border:0;background:#fdecec;border-radius:9px;width:32px;height:32px}.msg{padding:12px;border-radius:12px;background:#e7f6eb;margin:10px 0}.err{background:#fdecec}
+@media print{body>*:not(#panel){display:none!important}#panel{position:static;max-height:none;box-shadow:none}.paneltop{display:none!important}}
 @media(max-width:430px){.grid{grid-template-columns:1fr 1fr}.card img{height:118px}.trust{font-size:11px}}
 @media(min-width:768px){
  body{font-size:17px}
@@ -36,6 +37,7 @@ nav button{border:0;background:none}.qty{display:inline-flex;align-items:center;
  .card h3{font-size:19px}.price{font-size:19px}
  .add,.primary{padding:14px;font-size:16px}
  .panel{left:50%;right:auto;transform:translateX(-50%);width:min(760px,94vw);top:calc(var(--header-h) + 10px);bottom:auto;border-radius:22px;--panel-pad:26px}
+ .panel .grid{grid-template-columns:repeat(2,1fr)}
  .minicart{max-width:900px;bottom:84px;font-size:16px;padding:13px 16px}
  nav{left:50%;right:auto;transform:translateX(-50%);width:min(760px,100vw);border-radius:18px 18px 0 0;padding:13px;font-size:15px}
  input,textarea,select{padding:14px;font-size:16px}
@@ -53,17 +55,17 @@ nav button{border:0;background:none}.qty{display:inline-flex;align-items:center;
  nav{width:min(860px,100vw)}
 }
 </style></head><body>
-<header><div onclick="goHome()" title="घर"><div class="logo">🛒 <span id="shopName">हाम्रो बजार</span></div><div class="sub">काठमाडौं, नेपाल · NPR</div></div><div class="lang" onclick="showLang()">🌐 नेपाली</div></header>
+<header><div onclick="goHome()" title="घर"><div class="logo">🛒 <span id="shopName">हाम्रो बजार</span></div><div class="sub">काठमाडौं, नेपाल</div></div><div style="display:flex;gap:8px"><div class="lang" onclick="showLang()">🌐 नेपाली</div><div class="lang" onclick="showCur()">$ NPR</div></div></header>
 <div class="panel hidden" id="panel" role="dialog" aria-modal="true" tabindex="-1"></div>
 <main>
-<section class="hero"><h1>सबै सामान, सजिलो किनमेल!</h1><p id="slogan">सबै सामान एकै ठाउँमा</p></section>
+<section class="hero" onclick="selectCat('सबै')"><h1>सबै सामान, सजिलो किनमेल!</h1><p id="slogan">सबै सामान एकै ठाउँमा</p></section>
 <input class="search" id="search" placeholder="🔎 सामान खोज्नुहोस्">
 <div class="trust"><div onclick="showTrust('payment')">🔒<br>Safe Payment</div><div onclick="showTrust('delivery')">🚚<br>Fast Delivery</div><div onclick="showTrust('return')">↩️<br>Easy Return</div><div onclick="showTrust('cod')">💵<br>Cash on Delivery</div></div>
 <div class="cats" id="cats"></div><div id="notice"></div>
-<h2 id="gridTitle">विशेष सामान</h2><section class="grid" id="grid"></section>
+<h2 id="gridTitle" style="cursor:pointer" onclick="selectCat('सबै')">विशेष सामान</h2><section class="grid" id="grid"></section>
 </main>
 <div class="minicart hidden" id="minicart"></div>
-<nav><button onclick="goHome()">🏠<br>घर</button><button onclick="showCart()">🧺<br>झोला (<span id="bag">0</span>)</button><button onclick="showTrack()">📦<br>मेरो order</button></nav>
+<nav><button onclick="goHome()">🏠<br>घर</button><button onclick="showCart()">🧺<br>झोला (<span id="bag">0</span>)</button><button onclick="showTrack()">📦<br>मेरो order</button><button onclick="showAccount()">👤<br>Account</button></nav>
 <script>
 // ⚠️ यहाँ Supabase को PUBLISHABLE key मात्र राख्नुहोस् (sb_publishable_... वा anon key)।
 // Secret / service_role key कहिल्यै नराख्नुहोस्।
@@ -78,37 +80,46 @@ const finalPrice=p=>Math.max(0,(+p.price||0)*(1-(+p.discount||0)/100)-(+p.offer_
 const money=n=>"रु. "+Math.round(+n||0).toLocaleString("en-IN");
 const isBedCover=p=>/bed-cover|बेड\s*कभर/i.test([p&&p.slug,p&&p.id,p&&p.name,p&&p.photo].filter(v=>v!=null).join(" "));
 const productPhoto=p=>isBedCover(p)?"bed-cover.jpg":((p&&p.photo)||"");
+const jsArg=s=>encodeURIComponent(s).replace(/'/g,"%27");
+const stockLine=p=>p.stock_capped<=0?"❌ Stock सकियो":p.stock_capped<=3?"⚠️ मात्र "+p.stock_capped+" वटा बाँकी":"✅ उपलब्ध छ";
 const photoFallback=p=>isBedCover(p)?` onerror="if(!this.dataset.fallback){this.dataset.fallback='1';this.src='bed-cover.jpg'}"`:"";
 async function loadShop(){
  if(PUBLISHABLE_KEY.includes("PASTE_")){$("notice").innerHTML='<div class="msg err">Publishable key राखेपछि पुरानो shop का सामान आफैं आउँछन्।</div>';render();return}
  try{
   const r=await fetch(SUPABASE_URL+"/rest/v1/rpc/public_shop",{method:"POST",headers:{apikey:PUBLISHABLE_KEY,"Content-Type":"application/json"},body:"{}"});
   if(!r.ok)throw new Error(r.status);
-  const d=await r.json(); if(d&&Array.isArray(d.products)&&d.products.length)shop=d;
+  const d=await r.json(); if(d&&Array.isArray(d.products)&&d.products.length){shop=d;shop.products.forEach(p=>p.id=+p.id)}
  }catch(e){$("notice").innerHTML='<div class="msg err">सामान load भएन, फेरि खोल्नुहोस्।</div>'}
  render();
 }
-function render(){
- $("shopName").textContent=shop.shop_name||"हाम्रो बजार";$("slogan").textContent=shop.slogan||"";
- const cats=["सबै",...new Set((shop.categories||[]).map(c=>c.name))];
- $("cats").innerHTML=cats.map(c=>`<button class="cat ${c===activeCat?'on':''}" onclick="selectCat('${esc(c)}')">${esc(c)}</button>`).join("");
- const q=$("search").value.trim().toLowerCase();
- const items=(shop.products||[]).filter(p=>(activeCat==="सबै"||p.category===activeCat)&&(!q||p.name.toLowerCase().includes(q)));
- $("grid").innerHTML=items.map(p=>`<article class="card" onclick="showItem(${p.id})">
+function cardHtml(p){return `<article class="card" onclick="showItem(${p.id})">
   ${productPhoto(p)?`<img src="${esc(productPhoto(p))}"${photoFallback(p)} alt="">`:`<div style="font-size:64px;text-align:center">${esc(p.emoji||"🛍️")}</div>`}
   <h3>${esc(p.name)}</h3><div class="old">${finalPrice(p)<p.price?money(p.price):""}</div>
   <div class="price">${money(finalPrice(p))}</div>
-  <div>${p.stock_capped<=0?"❌ Stock सकियो":p.stock_capped<=3?"⚠️ मात्र "+p.stock_capped+" वटा बाँकी":"✅ उपलब्ध छ"}</div>
+  <div>${stockLine(p)}</div>
   ${(cart[p.id]||0)>0?`<div class="cardqty" onclick="event.stopPropagation()"><button aria-label="घटाउनुहोस्" onclick="cardQty(${p.id},-1)">➖</button><b>${cart[p.id]}</b><button aria-label="बढाउनुहोस्" ${cart[p.id]>=p.stock_capped?"disabled":""} onclick="cardQty(${p.id},1)">➕</button></div>`
-  :`<button class="add" ${p.stock_capped<=0?"disabled":""} onclick="event.stopPropagation();add(${p.id})">झोलामा हाल्नुहोस्</button>`}</article>`).join("")||"<p>सामान भेटिएन।</p>";
+  :`<button class="add" ${p.stock_capped<=0?"disabled":""} onclick="event.stopPropagation();add(${p.id})">झोलामा हाल्नुहोस्</button>`}</article>`}
+function matchQ(p,q){return !q||(p.name+" "+(p.category||"")).toLowerCase().includes(q)}
+function render(){
+ $("shopName").textContent=shop.shop_name||"हाम्रो बजार";$("slogan").textContent=shop.slogan||"";
+ const cats=["सबै",...new Set((shop.categories||[]).map(c=>c.name))];
+ $("cats").innerHTML=cats.map(c=>`<button class="cat ${c===activeCat?'on':''}" onclick="selectCat(decodeURIComponent('${jsArg(c)}'))">${esc(c)}</button>`).join("");
+ const q=$("search").value.trim().toLowerCase();
+ const items=(shop.products||[]).filter(p=>(activeCat==="सबै"||p.category===activeCat)&&matchQ(p,q));
+ $("grid").innerHTML=items.map(cardHtml).join("")||"<p>सामान भेटिएन।</p>";
  const count=Object.values(cart).reduce((a,b)=>a+b,0);
  $("bag").textContent=count;
  const mini=$("minicart");
  if(count>0){mini.classList.remove("hidden");mini.innerHTML=`<span>🧺 <b>${count}</b> सामान<br>जम्मा <b>${money(totals().total)}</b></span><button onclick="showCart()">झोला हेर्नुहोस्</button>`}
  else{mini.classList.add("hidden");mini.innerHTML=""}
 }
-function add(id){const p=shop.products.find(x=>x.id===id);if(!p||p.stock_capped<=0)return;cart[id]=Math.min((cart[id]||0)+1,p.stock_capped);render()}
-function cardQty(id,d){const p=shop.products.find(x=>x.id===id);if(!p)return;const q=(cart[id]||0)+d;if(q<=0)delete cart[id];else cart[id]=Math.min(q,Math.max(1,p.stock_capped||1));render()}
+function refreshPanelCards(){
+ if(panelKey.startsWith("cat:"))selectCat(activeCat,true);
+ else if(panelKey.startsWith("search:"))showSearch(true);
+ else if(panelKey.startsWith("item:"))showItem(+panelKey.slice(5),true);
+}
+function add(id){const p=shop.products.find(x=>x.id===id);if(!p||p.stock_capped<=0)return;cart[id]=Math.min((cart[id]||0)+1,p.stock_capped);render();refreshPanelCards()}
+function cardQty(id,d){const p=shop.products.find(x=>x.id===id);if(!p)return;const q=(cart[id]||0)+d;if(q<=0)delete cart[id];else cart[id]=Math.min(q,Math.max(1,p.stock_capped||1));render();refreshPanelCards()}
 function changeQty(id,d){const p=shop.products.find(x=>x.id===id);if(!p)return;const max=Math.max(1,p.stock_capped||1);cart[id]=Math.min(max,Math.max(1,(cart[id]||1)+d));render();showCart(true)}
 function removeItem(id){delete cart[id];render();showCart(true)}
 function totals(){let sub=0,gross=0;for(const[id,q]of Object.entries(cart)){const p=shop.products.find(x=>x.id==id);if(p){sub+=finalPrice(p)*q;gross+=(+p.price||0)*q}}
@@ -119,23 +130,31 @@ function totals(){let sub=0,gross=0;for(const[id,q]of Object.entries(cart)){cons
   cd=coupon.type==="percent"?base*(+coupon.value||0)/100:Math.min(base,+coupon.value||0)}
  const tax=Math.max(0,sub-cd)*(+shop.tax_percent||0)/100;
  return{gross,sub,coupon:cd,delivery,tax,total:Math.max(0,sub-cd)+delivery+tax}}
-function showItem(id){const p=shop.products.find(x=>x.id===id);const t=finalPrice(p)+(+shop.delivery||0);
+function showItem(id,refresh){const p=shop.products.find(x=>x.id===id);if(!p)return;
+ const tax=finalPrice(p)*(+shop.tax_percent||0)/100;
+ const t=finalPrice(p)+(+shop.delivery||0)+tax;
  openPanel(`<button onclick="closePanel()">✕</button><h2>${esc(p.name)}</h2>
  ${productPhoto(p)?`<img src="${esc(productPhoto(p))}"${photoFallback(p)} style="width:100%;border-radius:14px">`:""}
+ <div>${stockLine(p)}</div>
  <div class="row"><span>मूल्य</span><b>${money(p.price)}</b></div>
+ ${p.discount?`<div class="row"><span>छुट ${esc(p.discount)}%</span><b>−${money(p.price*p.discount/100)}</b></div>`:""}
  ${p.offer_amount?`<div class="row"><span>Offer छुट</span><b>−${money(p.offer_amount)}</b></div>`:""}
  <div class="row"><span>Delivery</span><b>${money(shop.delivery)}</b></div>
+ ${tax?`<div class="row"><span>Tax</span><b>${money(tax)}</b></div>`:""}
  <div class="row total"><span>जम्मा</span><span>${money(t)}</span></div>
- <button class="primary" onclick="add(${p.id});showCart()">झोलामा हालेर order गर्नुहोस्</button>`)}
+ ${(cart[p.id]||0)>0?`<div class="cardqty" style="margin:8px 0"><button aria-label="घटाउनुहोस्" onclick="cardQty(${p.id},-1)">➖</button><b>${cart[p.id]}</b><button aria-label="बढाउनुहोस्" ${cart[p.id]>=p.stock_capped?"disabled":""} onclick="cardQty(${p.id},1)">➕</button></div>`:""}
+ <button class="primary" ${p.stock_capped<=0?"disabled":""} onclick="add(${p.id});showCart()">झोलामा हालेर order गर्नुहोस्</button>`,{refresh:!!refresh,key:"item:"+p.id})}
 function payOptions(){const o=[["cod","💵 Cash on Delivery — सामान पाएपछि"]];const pm=shop.payment||{};
  if(pm.pesewa_qr)o.push(["pesewa_qr","🟢 eSewa QR (Personal)"]);
  if(pm.pkhalti_qr)o.push(["pkhalti_qr","🟣 Khalti QR (Personal)"]);
  if(pm.bank_qr)o.push(["bank","🏦 Bank QR Scan"]);return o}
 function keepForm(){const k={};["name","phone","email","address","extra","area","city","landmark","note","couponCode","payRef","payer","sender","paid"].forEach(i=>k[i]=$(i)?.value||"");k.wa=$("wa")?.checked??true;k.loc=$("locLabel")?.value||"Home";return k}
-function showCart(refresh){const keep=keepForm();const t=totals();
+function showCart(refresh){if(!payOptions().some(([k])=>k===payMethod))payMethod="cod";
+ if(areaSel&&!(shop.delivery_areas||[]).some(a=>a.name===areaSel))areaSel="";
+ const keep=keepForm();const t=totals();
  const rows=Object.entries(cart).map(([id,q])=>{const p=shop.products.find(x=>x.id==id);if(!p)return"";
  const max=Math.max(1,p.stock_capped||1);
- return `<div class="row" style="align-items:center"><span>${esc(p.name)}<br><span class="qty"><button ${q<=1?"disabled":""} onclick="changeQty(${p.id},-1)">➖</button><b>${q}</b><button ${q>=max?"disabled":""} onclick="changeQty(${p.id},1)">➕</button><button class="del" onclick="removeItem(${p.id})">🗑️</button></span></span><b>${money(finalPrice(p)*q)}</b></div>`}).join("");
+ return `<div class="row" style="align-items:center"><span><span style="cursor:pointer" onclick="showItem(${p.id})">${esc(p.name)}</span><br><span class="qty"><button ${q<=1?"disabled":""} onclick="changeQty(${p.id},-1)">➖</button><b>${q}</b><button ${q>=max?"disabled":""} onclick="changeQty(${p.id},1)">➕</button><button class="del" onclick="removeItem(${p.id})">🗑️</button></span></span><b>${money(finalPrice(p)*q)}</b></div>`}).join("");
  const areas=shop.delivery_areas||[];const pm=shop.payment||{};
  const qr=payMethod==="pesewa_qr"?pm.pesewa_qr:payMethod==="pkhalti_qr"?pm.pkhalti_qr:payMethod==="bank"?pm.bank_qr:"";
  const qrName=payMethod==="pesewa_qr"?pm.pesewa_name:payMethod==="pkhalti_qr"?pm.pkhalti_name:pm.bank_name;
@@ -147,7 +166,7 @@ function showCart(refresh){const keep=keepForm();const t=totals();
  ${t.tax?`<div class="row"><span>Tax</span><b>${money(t.tax)}</b></div>`:""}
  <div class="row total"><span>जम्मा</span><span>${money(t.total)}</span></div>
  <div style="display:flex;gap:6px"><input id="couponCode" placeholder="🎟️ Coupon code (छ भने)" value="${esc(keep.couponCode)}"><button class="cat" onclick="applyCoupon()">Apply</button></div><div id="couponMsg">${coupon?'<div class="msg">✅ Coupon लाग्यो</div>':""}</div>
- <p>👤 Account बिना order गर्नुहोस् (Guest) — order पछि code + phone ले हेर्न मिल्छ।</p>
+ <p style="cursor:pointer" onclick="showAccount()">👤 Account बिना order गर्नुहोस् (Guest) — order पछि code + phone ले हेर्न मिल्छ।</p>
  <h3>💳 Payment तरिका</h3>
  ${payOptions().map(([k,l])=>`<label style="display:block;padding:8px"><input type="radio" name="pay" style="width:auto" ${payMethod===k?"checked":""} onchange="payMethod='${k}';showCart(true)"> ${l}</label>`).join("")}
  ${qr?`<div style="text-align:center">${qrName?`<b>${esc(qrName)}</b><br>`:""}<img src="${esc(qr)}" style="max-width:240px;width:80%"><h3>${money(t.total)}</h3><p>QR scan गरेर यही रकम पठाउनुहोस्, तल विवरण भर्नुहोस्।</p></div>
@@ -167,7 +186,7 @@ function showCart(refresh){const keep=keepForm();const t=totals();
  <input id="city" placeholder="सहर" value="${esc(keep.city)}">
  <input id="landmark" placeholder="नजिकको चिनारी (landmark)" value="${esc(keep.landmark)}">
  <textarea id="note" placeholder="Delivery note (छ भने)">${esc(keep.note)}</textarea>
- <button class="primary" onclick="placeOrder()">✅ Order पठाउनुहोस्</button><div id="orderMsg"></div>`,{refresh:!!refresh})}
+ <button class="primary" onclick="placeOrder()">✅ Order पठाउनुहोस्</button><div id="orderMsg"></div>`,{refresh:!!refresh,key:"cart"})}
 async function applyCoupon(){const code=$("couponCode").value.trim().toUpperCase();if(!code)return;
  try{const r=await fetch(SUPABASE_URL+"/rest/v1/rpc/validate_coupon",{method:"POST",headers:{apikey:PUBLISHABLE_KEY,"Content-Type":"application/json"},body:JSON.stringify({p_code:code})});
  const d=await r.json();if(d&&d.ok){coupon=d;showCart(true)}else{coupon=null;$("couponMsg").innerHTML='<div class="msg err">Coupon मिलेन।</div>';$("couponMsg").scrollIntoView({block:"nearest"})}}
@@ -197,31 +216,40 @@ async function placeOrder(){
    headers:{apikey:PUBLISHABLE_KEY,"Content-Type":"application/json",Prefer:"return=minimal"},
    body:JSON.stringify({code,payload})});
   if(!r.ok)throw new Error(await r.text());
-  lastOrder={code,phone,name,address,items,total:t.total,delivery:t.delivery,sub:t.sub,coupon:t.coupon,payment:payMethod};
+  lastOrder={code,phone,name,address,items,total:t.total,delivery:t.delivery,sub:t.sub,coupon:t.coupon,tax:t.tax,payment:payMethod};
   cart={};coupon=null;render();showConfirm();
  }catch(e){err("Order गएन, फेरि प्रयास गर्नुहोस्।")}
 }
-function showConfirm(){const o=lastOrder;if(!o)return;
+function showConfirm(keepStack){const o=lastOrder;if(!o)return;
  openPanel(`<h2>✅ धन्यवाद! Order भयो।</h2>
  <p>तपाईंको Order Code: <b style="font-size:22px">${o.code}</b></p>
  <p>हामी फोन गरेर पक्का गर्छौं। ${o.payment==="cod"?"पैसा सामान पाएपछि दिनुहोस्।":"Payment जाँचपछि पक्का हुन्छ।"}</p>
  <h3>🧾 Invoice</h3>
  ${o.items.map(i=>`<div class="row"><span>${esc(i.name)} × ${i.qty}</span><b>${money(i.price*i.qty)}</b></div>`).join("")}
+ <div class="row"><span>सामान जम्मा</span><b>${money(o.sub)}</b></div>
  ${o.coupon?`<div class="row"><span>Coupon छुट</span><b>−${money(o.coupon)}</b></div>`:""}
  <div class="row"><span>Delivery</span><b>${money(o.delivery)}</b></div>
+ ${o.tax?`<div class="row"><span>Tax</span><b>${money(o.tax)}</b></div>`:""}
+ <div class="row"><span>Payment</span><b>${o.payment==="cod"?"Cash on Delivery":"QR — जाँचपछि पक्का"}</b></div>
  <div class="row total"><span>जम्मा</span><span>${money(o.total)}</span></div>
  <p>${esc(o.name)} · ${esc(o.phone)}<br>${esc(o.address)}</p>
  <button class="primary" onclick="window.print()">🧾 Invoice Print / Download</button>
  <p style="height:8px"></p><button class="primary" onclick="showTrack()">📦 Order हेर्नुहोस्</button>
- <p style="height:8px"></p><button class="cat" onclick="closeAllPanels()">हुन्छ</button>`,{replace:true})}
+ <p style="height:8px"></p><button class="cat" onclick="closeAllPanels()">हुन्छ</button>`,{replace:!keepStack,key:"confirm"})}
 function showTrack(){openPanel(`<button onclick="closePanel()">✕</button><h2>📦 मेरो order</h2>
  <p>Order Code + फोन हालेर अवस्था, Invoice र गुनासो (complaint) हेर्नुहोस्:</p>
  <input id="tcode" placeholder="Order Code" value="${lastOrder?lastOrder.code:""}">
  <input id="tphone" inputmode="tel" placeholder="Order गर्दा हालेको Phone" value="${lastOrder?esc(lastOrder.phone):""}">
- <button class="primary" onclick="location.href='https://hamro-bajar.streamlit.app/track?code='+encodeURIComponent(document.getElementById('tcode').value.trim())+'&phone='+encodeURIComponent(document.getElementById('tphone').value.trim())">Order खोज्नुहोस्</button>`)}
-let panelStack=[],panelReturnY=0;
+ <button class="primary" onclick="location.href='https://hamro-bajar.streamlit.app/track?code='+encodeURIComponent(document.getElementById('tcode').value.trim())+'&phone='+encodeURIComponent(document.getElementById('tphone').value.trim())">Order खोज्नुहोस्</button>`,{key:"track"})}
+function showAccount(){const o=lastOrder;
+ openPanel(`<h2>👤 मेरो Account</h2>
+ <p>Account नबनाई Guest भएर order गर्न मिल्छ। Order गरेपछि <b>Order Code + फोन नम्बर</b> ले आफ्नो order र Invoice हेर्न मिल्छ — आफ्नो सामान मात्र देखिन्छ।</p>
+ ${o?`<div class="msg">पछिल्लो order: <b>${o.code}</b><br>${esc(o.name)} · ${esc(o.phone)}<br>जम्मा <b>${money(o.total)}</b></div>
+ <button class="primary" onclick="showConfirm(true)">🧾 मेरो Invoice हेर्नुहोस्</button><p style="height:8px"></p>`:"<p>अहिलेसम्म यो phone बाट order भएको छैन।</p>"}
+ <button class="primary" onclick="showTrack()">📦 मेरो order हेर्नुहोस्</button>
+ <p style="height:8px"></p><button class="primary" onclick="showCart()">🧺 मेरो झोला</button>`,{key:"account"})}
+let panelStack=[],panelReturnY=0,panelKey="";
 function syncHeaderH(){const hd=document.querySelector("header");if(hd)document.documentElement.style.setProperty("--header-h",hd.offsetHeight+"px");return hd?hd.offsetHeight:64}
-function scrollBelowHeader(el){if(!el)return;const y=el.getBoundingClientRect().top+window.scrollY-syncHeaderH()-6;window.scrollTo(0,Math.max(0,y))}
 function snapshotPanel(){const pn=$("panel");pn.querySelectorAll("input,textarea,select").forEach(el=>{
  if(el.type==="checkbox"||el.type==="radio"){if(el.checked)el.setAttribute("checked","");else el.removeAttribute("checked")}
  else if(el.tagName==="SELECT"){[...el.options].forEach(o=>{if(o.selected)o.setAttribute("selected","");else o.removeAttribute("selected")})}
@@ -231,28 +259,40 @@ function panelBar(h){h=String(h).replace(/^\s*<button onclick="closePanel\(\)">�
  return '<div class="paneltop"><button class="backbtn" onclick="closePanel()">⬅️ पछाडि</button><button class="backbtn" aria-label="बन्द गर्नुहोस्" onclick="closeAllPanels()">✕</button></div>'+h}
 function openPanel(h,opts){opts=opts||{};const pn=$("panel");syncHeaderH();
  const wasOpen=!pn.classList.contains("hidden");
+ if(wasOpen&&opts.key&&opts.key===panelKey&&!opts.refresh){pn.scrollTop=0;return}
  const keepScroll=opts.refresh&&wasOpen?pn.scrollTop:0;
  if(!wasOpen){panelReturnY=window.scrollY;panelStack=[]}
- else if(!opts.refresh&&!opts.replace){panelStack.push({html:snapshotPanel(),scrollTop:pn.scrollTop})}
+ else if(!opts.refresh&&!opts.replace){panelStack.push({html:snapshotPanel(),scrollTop:pn.scrollTop,key:panelKey})}
  else if(opts.replace){panelStack=[]}
+ panelKey=opts.key||"";
  pn.innerHTML=panelBar(h);pn.classList.remove("hidden");document.body.classList.add("panel-open");
  if(opts.refresh&&wasOpen){pn.scrollTop=keepScroll}
  else{window.scrollTo(0,0);pn.scrollTop=0;pn.focus({preventScroll:true})}}
 function closePanel(){const pn=$("panel");
- if(panelStack.length){const prev=panelStack.pop();pn.innerHTML=prev.html;pn.classList.remove("hidden");pn.scrollTop=prev.scrollTop;pn.focus({preventScroll:true});return}
+ if(panelStack.length){const prev=panelStack.pop();panelKey=prev.key||"";pn.innerHTML=prev.html;pn.classList.remove("hidden");pn.scrollTop=prev.scrollTop;pn.focus({preventScroll:true});return}
  closeAllPanels()}
-function closeAllPanels(){const pn=$("panel");panelStack=[];pn.classList.add("hidden");pn.innerHTML="";
+function closeAllPanels(){const pn=$("panel");panelStack=[];panelKey="";pn.classList.add("hidden");pn.innerHTML="";
  document.body.classList.remove("panel-open");window.scrollTo(0,panelReturnY)}
 function goHome(){panelReturnY=0;closeAllPanels();window.scrollTo(0,0)}
-function selectCat(c){activeCat=c;render();scrollBelowHeader($("cats"))}
-function showLang(){openPanel(`<h2>🌐 भाषा</h2><p>अहिले नेपालीमा छ। ठेगाना र delivery नेपालभित्र मात्र हो।</p>`)}
+function selectCat(c,refresh){activeCat=c;render();
+ const q=$("search").value.trim().toLowerCase();
+ const items=(shop.products||[]).filter(p=>(c==="सबै"||p.category===c)&&matchQ(p,q));
+ openPanel(`<h2>📂 ${c==="सबै"?"सबै सामान":esc(c)}</h2>
+ ${q?`<p>खोज: “${esc($("search").value.trim())}”</p>`:""}
+ <section class="grid">${items.map(cardHtml).join("")||"<p>सामान भेटिएन।</p>"}</section>`,{refresh:!!refresh,key:"cat:"+c})}
+function showSearch(refresh){const raw=$("search").value.trim(),q=raw.toLowerCase();
+ const items=(shop.products||[]).filter(p=>matchQ(p,q));
+ openPanel(`<h2>🔎 खोज नतिजा</h2><p>“${esc(raw)}” — ${items.length} सामान</p>
+ <section class="grid">${items.map(cardHtml).join("")||"<p>सामान भेटिएन।</p>"}</section>`,{refresh:!!refresh,key:"search:"+q})}
+function showLang(){openPanel(`<h2>भाषा</h2><p>✓ नेपाली (अहिले यही छ)</p><p>ठेगाना र delivery नेपालभित्र मात्र हो।</p>`,{key:"lang"})}
+function showCur(){openPanel(`<h2>Currency</h2><p>✓ NPR (अहिले यही छ)</p><p>मूल्य रु. मा देखिन्छ।</p>`,{key:"cur"})}
 function showTrust(kind){const t={
  payment:`<h2>🔒 Safe Payment</h2><p>Cash on Delivery मा सामान पाएपछि मात्र पैसा दिनुहोस्। QR बाट तिर्दा रकम, पठाउने नाम/नम्बर र Reference मिलेपछि मात्र order पक्का हुन्छ।</p>`,
  delivery:`<h2>🚚 Fast Delivery</h2><p>Delivery charge order गर्नुअघि झोलामा स्पष्ट देखिन्छ — सामान्य ${money(shop.delivery)}${(shop.delivery_areas||[]).length?", area अनुसार फरक हुन सक्छ":""}।</p>`,
  return:`<h2>↩️ Easy Return</h2><p>सामानमा समस्या भए Order Code सहित सम्पर्क गर्नुहोस्, हामी मिलाएर दिन्छौं।</p>`,
  cod:`<h2>💵 Cash on Delivery</h2><p>पहिले सामान हातमा, त्यसपछि मात्र पैसा। जम्मा रकम order गर्नुअघि झोलामा देखिन्छ।</p>`}[kind];
- if(t)openPanel(t)}
+ if(t)openPanel(t,{key:"trust:"+kind})}
 $("search").addEventListener("input",render);
-$("search").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();render();scrollBelowHeader($("gridTitle"));$("search").blur()}});
+$("search").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();render();$("search").blur();showSearch()}});
 window.addEventListener("resize",syncHeaderH);syncHeaderH();loadShop();
 </script></body></html>
