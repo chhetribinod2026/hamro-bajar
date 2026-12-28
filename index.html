@@ -71,11 +71,14 @@ const SUPABASE_URL = "https://qzehldtyugaezsysnxzh.supabase.co";
 const PUBLISHABLE_KEY = "sb_publishable_iV8EQeOYApzi0F2ZHU6nEQ_I2cSJk4u";
 const FALLBACK = {shop_name:"हाम्रो बजार",slogan:"सबै सामान एकै ठाउँमा",delivery:100,free_delivery:0,tax_percent:0,
  categories:[{name:"Kapada",slug:"kapada",emoji:"👕"}],
- products:[{id:1,name:"बेड कभर सेट (सबै साइज)",slug:"bed-cover",category:"Kapada",price:2600,discount:0,offer_amount:100,stock_capped:10,photo:"https://hamro-bajar.streamlit.app/media/bed-cover.jpg",emoji:"🛏️",unit:"pcs"}]};
+ products:[{id:1,name:"बेड कभर सेट (सबै साइज)",slug:"bed-cover",category:"Kapada",price:2600,discount:0,offer_amount:100,stock_capped:10,photo:"bed-cover.jpg",emoji:"🛏️",unit:"pcs"}]};
 let shop=FALLBACK, cart={}, activeCat="सबै", payMethod="cod", coupon=null, areaSel="", lastOrder=null;
 const $=id=>document.getElementById(id), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const finalPrice=p=>Math.max(0,(+p.price||0)*(1-(+p.discount||0)/100)-(+p.offer_amount||0));
 const money=n=>"रु. "+Math.round(+n||0).toLocaleString("en-IN");
+const isBedCover=p=>/bed-cover|बेड\s*कभर/i.test([p&&p.slug,p&&p.id,p&&p.name,p&&p.photo].filter(v=>v!=null).join(" "));
+const productPhoto=p=>isBedCover(p)?"bed-cover.jpg":((p&&p.photo)||"");
+const photoFallback=p=>isBedCover(p)?` onerror="if(!this.dataset.fallback){this.dataset.fallback='1';this.src='bed-cover.jpg'}"`:"";
 async function loadShop(){
  if(PUBLISHABLE_KEY.includes("PASTE_")){$("notice").innerHTML='<div class="msg err">Publishable key राखेपछि पुरानो shop का सामान आफैं आउँछन्।</div>';render();return}
  try{
@@ -92,7 +95,7 @@ function render(){
  const q=$("search").value.trim().toLowerCase();
  const items=(shop.products||[]).filter(p=>(activeCat==="सबै"||p.category===activeCat)&&(!q||p.name.toLowerCase().includes(q)));
  $("grid").innerHTML=items.map(p=>`<article class="card" onclick="showItem(${p.id})">
-  ${p.photo?`<img src="${esc(p.photo)}" alt="">`:`<div style="font-size:64px;text-align:center">${esc(p.emoji||"🛍️")}</div>`}
+  ${productPhoto(p)?`<img src="${esc(productPhoto(p))}"${photoFallback(p)} alt="">`:`<div style="font-size:64px;text-align:center">${esc(p.emoji||"🛍️")}</div>`}
   <h3>${esc(p.name)}</h3><div class="old">${finalPrice(p)<p.price?money(p.price):""}</div>
   <div class="price">${money(finalPrice(p))}</div>
   <div>${p.stock_capped<=0?"❌ Stock सकियो":p.stock_capped<=3?"⚠️ मात्र "+p.stock_capped+" वटा बाँकी":"✅ उपलब्ध छ"}</div>
@@ -118,7 +121,7 @@ function totals(){let sub=0,gross=0;for(const[id,q]of Object.entries(cart)){cons
  return{gross,sub,coupon:cd,delivery,tax,total:Math.max(0,sub-cd)+delivery+tax}}
 function showItem(id){const p=shop.products.find(x=>x.id===id);const t=finalPrice(p)+(+shop.delivery||0);
  openPanel(`<button onclick="closePanel()">✕</button><h2>${esc(p.name)}</h2>
- ${p.photo?`<img src="${esc(p.photo)}" style="width:100%;border-radius:14px">`:""}
+ ${productPhoto(p)?`<img src="${esc(productPhoto(p))}"${photoFallback(p)} style="width:100%;border-radius:14px">`:""}
  <div class="row"><span>मूल्य</span><b>${money(p.price)}</b></div>
  ${p.offer_amount?`<div class="row"><span>Offer छुट</span><b>−${money(p.offer_amount)}</b></div>`:""}
  <div class="row"><span>Delivery</span><b>${money(shop.delivery)}</b></div>
