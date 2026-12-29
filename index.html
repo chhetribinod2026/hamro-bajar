@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ne"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>हाम्रो बजार</title>
+<title>हाम्रो बजार</title><link rel="preconnect" href="https://qzehldtyugaezsysnxzh.supabase.co" crossorigin><meta name="description" content="हाम्रो बजार — सबै सामान एकै ठाउँमा, नेपालभर delivery, Cash on Delivery।">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Noto Sans Devanagari",sans-serif;background:#f4f7f2;color:#17301f;font-size:14px;line-height:1.4}
 header{position:sticky;top:0;z-index:5;background:#fff;padding:7px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px;box-shadow:0 1px 8px #0001}
@@ -115,17 +115,21 @@ const cartDelivery=()=>{const items=Object.entries(cart).map(([id])=>shop.produc
 const jsArg=s=>encodeURIComponent(s).replace(/'/g,"%27");
 const stockLine=p=>p.stock_capped<=0?"❌ Stock सकियो":p.stock_capped<=3?"⚠️ मात्र "+p.stock_capped+" वटा बाँकी":"✅ उपलब्ध छ";
 const photoFallback=p=>isBedCover(p)?` onerror="if(!this.dataset.fallback){this.dataset.fallback='1';this.src='bed-cover.jpg'}"`:"";
+function cachedShop(){try{const c=JSON.parse(sessionStorage.getItem("hb_shop")||"null");
+ if(c&&Date.now()-c.t<60000&&c.d&&Array.isArray(c.d.products)&&c.d.products.length)return c.d}catch(e){}return null}
 async function loadShop(){
+ const cached=cachedShop(); if(cached){shop=cached;shop.products.forEach(p=>p.id=+p.id);normalizeShop();render()}
  if(PUBLISHABLE_KEY.includes("PASTE_")){$("notice").innerHTML='<div class="msg err">Publishable key राखेपछि पुरानो shop का सामान आफैं आउँछन्।</div>';render();return}
  try{
   const r=await fetch(SUPABASE_URL+"/rest/v1/rpc/public_shop",{method:"POST",headers:{apikey:PUBLISHABLE_KEY,"Content-Type":"application/json"},body:"{}"});
   if(!r.ok)throw new Error(r.status);
-  const d=await r.json(); if(d&&Array.isArray(d.products)&&d.products.length){shop=d;shop.products.forEach(p=>p.id=+p.id);normalizeShop()}
+  const d=await r.json(); if(d&&Array.isArray(d.products)&&d.products.length){shop=d;shop.products.forEach(p=>p.id=+p.id);normalizeShop();
+  try{sessionStorage.setItem("hb_shop",JSON.stringify({t:Date.now(),d}))}catch(e){}}
  }catch(e){$("notice").innerHTML='<div class="msg err">सामान load भएन, फेरि खोल्नुहोस्।</div>'}
  render();
 }
 function cardHtml(p){return `<article class="card" onclick="showItem(${p.id})">
-  ${productPhoto(p)?`<img src="${esc(productPhoto(p))}"${photoFallback(p)} alt="">`:`<div class="noimg">${esc(p.emoji||"🛍️")}</div>`}
+  ${productPhoto(p)?`<img src="${esc(productPhoto(p))}"${photoFallback(p)} alt="${esc(p.name)}" loading="lazy" decoding="async">`:`<div class="noimg">${esc(p.emoji||"🛍️")}</div>`}
   <h3>${esc(p.name)}</h3><div class="old">${finalPrice(p)<p.price?money(p.price):""}</div>
   <div class="price">${money(finalPrice(p))}</div>
   <div class="stock">${stockLine(p)}</div>
@@ -167,7 +171,7 @@ function showItem(id,refresh){const p=shop.products.find(x=>x.id===id);if(!p)ret
  const tax=finalPrice(p)*(+shop.tax_percent||0)/100;
  const t=finalPrice(p)+productDelivery(p)+tax;
  openPanel(`<button onclick="closePanel()">✕</button><h2>${esc(p.name)}</h2>
- ${productPhoto(p)?`<img src="${esc(productPhoto(p))}"${photoFallback(p)} class="itemimg">`:""}
+ ${productPhoto(p)?`<img src="${esc(productPhoto(p))}"${photoFallback(p)} class="itemimg" decoding="async">`:""}
  <div class="stock">${stockLine(p)}</div>
  <div class="row"><span>मूल्य</span><b>${money(p.price)}</b></div>
  ${p.discount?`<div class="row"><span>छुट ${esc(p.discount)}%</span><b>−${money(p.price*p.discount/100)}</b></div>`:""}
@@ -191,7 +195,7 @@ function showCart(refresh){if(!payOptions().some(([k])=>k===payMethod))payMethod
  const areas=shop.delivery_areas||[];const pm=shop.payment||{};
  const qr=payMethod==="pesewa_qr"?pm.pesewa_qr:payMethod==="pkhalti_qr"?pm.pkhalti_qr:payMethod==="bank"?pm.bank_qr:"";
  const qrName=payMethod==="pesewa_qr"?pm.pesewa_name:payMethod==="pkhalti_qr"?pm.pkhalti_name:pm.bank_name;
- openPanel(`<button onclick="closePanel()">✕</button><h2>🧺 झोला</h2>${rows||"<p>झोला खाली छ।</p>"}
+ openPanel(`<button onclick="closePanel()">✕</button><h2>🧺 झोला</h2><p style="margin:2px 0 6px;color:#567">१) सामान हेर्नुहोस् &nbsp;→&nbsp; २) Payment छान्नुहोस् &nbsp;→&nbsp; ३) नाम/फोन/ठेगाना → Order</p>${rows||"<p>झोला खाली छ।</p>"}
  <div class="row"><span>सामान जम्मा</span><b>${money(t.sub)}</b></div>
  ${t.coupon?`<div class="row"><span>🎟️ Coupon छुट</span><b>−${money(t.coupon)}</b></div>`:""}
  ${areas.length?`<label>🚚 Delivery area<select id="areaSel" onchange="areaSel=this.value;showCart(true)"><option value="">सामान्य — ${money(cartDelivery())}</option>${areas.map(a=>`<option ${a.name===areaSel?"selected":""} value="${esc(a.name)}">${esc(a.name)} — ${money(a.charge)}</option>`).join("")}</select></label>`:""}
@@ -202,7 +206,7 @@ function showCart(refresh){if(!payOptions().some(([k])=>k===payMethod))payMethod
  <p style="cursor:pointer" onclick="showAccount()">👤 Account बिना order गर्नुहोस् (Guest) — order पछि code + phone ले हेर्न मिल्छ।</p>
  <h3>💳 Payment तरिका</h3>
  ${payOptions().map(([k,l])=>`<label style="display:block;padding:8px"><input type="radio" name="pay" style="width:auto" ${payMethod===k?"checked":""} onchange="payMethod='${k}';showCart(true)"> ${l}</label>`).join("")}
- ${qr?`<div style="text-align:center">${qrName?`<b>${esc(qrName)}</b><br>`:""}<img src="${esc(qr)}" style="max-width:240px;width:80%"><h3>${money(t.total)}</h3><p>QR scan गरेर यही रकम पठाउनुहोस्, तल विवरण भर्नुहोस्।</p></div>
+ ${qr?`<div style="text-align:center">${qrName?`<b>${esc(qrName)}</b><br>`:""}<img src="${esc(qr)}" alt="Payment QR" loading="lazy" decoding="async" style="max-width:240px;width:80%"><h3>${money(t.total)}</h3><p>यो <b>personal QR</b> हो, auto payment होइन। QR scan गरेर यही रकम पठाउनुहोस्, तल विवरण भर्नुहोस्। रकम, Reference र पठाउने नाम/नम्बर मिलेपछि मात्र हामी आफैं जाँचेर पक्का गर्छौं — तबसम्म <b>Pending Verification</b> रहन्छ।</p></div>
  <input id="paid" inputmode="decimal" placeholder="तिरेको रकम *" value="${esc(keep.paid)}">
  <input id="payer" placeholder="पठाउनेको नाम *" value="${esc(keep.payer)}">
  <input id="sender" inputmode="tel" placeholder="पठाउने नम्बर *" value="${esc(keep.sender)}">
@@ -256,14 +260,14 @@ async function placeOrder(){
 function showConfirm(keepStack){const o=lastOrder;if(!o)return;
  openPanel(`<h2>✅ धन्यवाद! Order भयो।</h2>
  <p>तपाईंको Order Code: <b style="font-size:18px">${o.code}</b></p>
- <p>हामी फोन गरेर पक्का गर्छौं। ${o.payment==="cod"?"पैसा सामान पाएपछि दिनुहोस्।":"Payment जाँचपछि पक्का हुन्छ।"}</p>
+ <p>हामी फोन गरेर पक्का गर्छौं। ${o.payment==="cod"?"पैसा सामान पाएपछि दिनुहोस् (COD)।":"Personal QR payment auto पक्का हुँदैन — रकम/Reference/पठाउने मिलेपछि manual जाँचपछि मात्र पक्का हुन्छ (Pending Verification)।"}</p>
  <h3>🧾 Invoice</h3>
  ${o.items.map(i=>`<div class="row"><span>${esc(i.name)} × ${i.qty}</span><b>${money(i.price*i.qty)}</b></div>`).join("")}
  <div class="row"><span>सामान जम्मा</span><b>${money(o.sub)}</b></div>
  ${o.coupon?`<div class="row"><span>Coupon छुट</span><b>−${money(o.coupon)}</b></div>`:""}
  <div class="row"><span>Delivery</span><b>${money(o.delivery)}</b></div>
  ${o.tax?`<div class="row"><span>Tax</span><b>${money(o.tax)}</b></div>`:""}
- <div class="row"><span>Payment</span><b>${o.payment==="cod"?"Cash on Delivery":"QR — जाँचपछि पक्का"}</b></div>
+ <div class="row"><span>Payment</span><b>${o.payment==="cod"?"Cash on Delivery":"Personal QR — Pending Verification (manual जाँचपछि मात्र पक्का)"}</b></div>
  <div class="row total"><span>जम्मा</span><span>${money(o.total)}</span></div>
  <p>${esc(o.name)} · ${esc(o.phone)}<br>${esc(o.address)}</p>
  <button class="primary" onclick="window.print()">🧾 Invoice Print / Download</button>
@@ -320,7 +324,7 @@ function showSearch(refresh){const raw=$("search").value.trim(),q=raw.toLowerCas
 function showLang(){openPanel(`<h2>भाषा</h2><p>✓ नेपाली (अहिले यही छ)</p><p>ठेगाना र delivery नेपालभित्र मात्र हो।</p>`,{key:"lang"})}
 function showCur(){openPanel(`<h2>Currency</h2><p>✓ NPR (अहिले यही छ)</p><p>मूल्य रु. मा देखिन्छ।</p>`,{key:"cur"})}
 function showTrust(kind){const t={
- payment:`<h2>🔒 Safe Payment</h2><p>Cash on Delivery मा सामान पाएपछि मात्र पैसा दिनुहोस्। QR बाट तिर्दा रकम, पठाउने नाम/नम्बर र Reference मिलेपछि मात्र order पक्का हुन्छ।</p>`,
+ payment:`<h2>🔒 Safe Payment</h2><p>Cash on Delivery मा सामान पाएपछि मात्र पैसा दिनुहोस्। Personal QR बाट तिर्दा auto पक्का हुँदैन — रकम, पठाउने नाम/नम्बर र Reference मिलेपछि manual जाँचपछि मात्र पक्का हुन्छ (Pending Verification)।</p>`,
  delivery:`<h2>🚚 Fast Delivery</h2><p>Delivery charge order गर्नुअघि झोलामा स्पष्ट देखिन्छ — सामान्य ${money(shop.delivery)}${(shop.delivery_areas||[]).length?", area अनुसार फरक हुन सक्छ":""}।</p>`,
  return:`<h2>↩️ Easy Return</h2><p>सामानमा समस्या भए Order Code सहित सम्पर्क गर्नुहोस्, हामी मिलाएर दिन्छौं।</p>`,
  cod:`<h2>💵 Cash on Delivery</h2><p>पहिले सामान हातमा, त्यसपछि मात्र पैसा। जम्मा रकम order गर्नुअघि झोलामा देखिन्छ।</p>`}[kind];
