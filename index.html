@@ -112,6 +112,10 @@ h2,#gridTitle{margin-bottom:10px}
 .msg{display:block;position:static;margin:0 0 12px 0;border:1px solid #cfe3d4;border-radius:10px;font-size:13px;line-height:1.5}
 .side-back{display:none!important}
 .panel .row{margin-bottom:10px}
+/* same as old shop item-total/trust-line fix (Binod 2026-12-30) */
+.item-total-line,.trust-line{display:block!important;position:static!important;margin:0 0 10px 0!important;line-height:1.6!important;height:auto!important}
+.panel .row.total{position:static;margin:0 0 10px 0;line-height:1.6;height:auto}
+.panel:has(.row.total),.panel:has(.trust-line),.panel:has(.item-total-line){margin-bottom:0!important}
 </style></head><body>
 <header><div onclick="goHome()" title="घर"><div class="logo">🛒 <span id="shopName">हाम्रो बजार</span></div><div class="sub">काठमाडौं, नेपाल</div></div><div class="headbtns"><div class="lang" onclick="showLang()">🌐 नेपाली</div><div class="lang" onclick="showCur()">$ NPR</div></div></header>
 <div class="panel hidden" id="panel" role="dialog" aria-modal="true" tabindex="-1"></div>
