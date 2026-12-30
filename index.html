@@ -116,6 +116,13 @@ h2,#gridTitle{margin-bottom:10px}
 .item-total-line,.trust-line{display:block!important;position:static!important;margin:0 0 10px 0!important;line-height:1.6!important;height:auto!important}
 .panel .row.total{position:static;margin:0 0 10px 0;line-height:1.6;height:auto}
 .panel:has(.row.total),.panel:has(.trust-line),.panel:has(.item-total-line){margin-bottom:0!important}
+/* same as old shop return-card fix (Binod 2026-12-30): kinmel 10px mathi, logo 11.5px, grid 2col */
+@media(max-width:640px){.logo{font-size:11.5px;line-height:1.45;max-height:2.9em}.kinmel{margin-top:0}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:start}}
+.card .item-total-line{font-size:11.5px;margin:4px 0 8px 0}
+.card .item-total-line span{display:block}
+.return-rules{background:#fff;border:1px solid #ececec;border-radius:12px;padding:12px 14px;margin:14px 0 10px 0}
+.return-rules h3{margin:0 0 8px 0;font-size:15px}
+.return-rules ul{margin:0;padding-left:18px;font-size:13px;line-height:1.6}
 </style></head><body>
 <header><div onclick="goHome()" title="घर"><div class="logo">🛒 <span id="shopName">हाम्रो बजार</span></div><div class="sub">काठमाडौं, नेपाल</div></div><div class="headbtns"><div class="lang" onclick="showLang()">🌐 नेपाली</div><div class="lang" onclick="showCur()">$ NPR</div></div></header>
 <div class="panel hidden" id="panel" role="dialog" aria-modal="true" tabindex="-1"></div>
@@ -125,6 +132,7 @@ h2,#gridTitle{margin-bottom:10px}
 <div class="trust"><div onclick="showTrust('payment')">🔒<br>Safe Payment</div><div onclick="showTrust('delivery')">🚚<br>Fast Delivery</div><div onclick="showTrust('return')">↩️<br>Easy Return</div><div onclick="showTrust('cod')">💵<br>Cash on Delivery</div></div>
 <div class="cats" id="cats"></div><div id="notice"></div>
 <h2 id="gridTitle" style="cursor:pointer" onclick="selectCat('सबै')">विशेष सामान</h2><section class="grid" id="grid"></section>
+<section class="return-rules"><h3>↩️ फिर्ता तथा साटफेर नियम</h3><ul><li>सामान पाएको ३ दिनभित्र खबर गर्नुपर्छ।</li><li>बिग्रेको वा गलत सामान आए हामी साटिदिन्छौं वा पैसा फिर्ता गर्छौं।</li><li>सामान प्रयोग नगरिएको र प्याकेट सहित हुनुपर्छ।</li><li>मन परेन भनेर फिर्ता गर्दा आउने-जाने डेलिभरी शुल्क ग्राहकले तिर्नुपर्छ।</li><li>खाद्य पदार्थ, भित्री कपडा र खोलिसकेका सौन्दर्य सामान फिर्ता हुँदैनन्, तर बिग्रेका वा गलत भए साटिन्छ।</li></ul></section>
 </main>
 <div class="minicart hidden" id="minicart"></div>
 <nav><button onclick="goHome()">🏠<br>घर</button><button onclick="showCart()">🧺<br>झोला (<span id="bag">0</span>)</button><button onclick="showTrack()">📦<br>मेरो order</button><button onclick="showAccount()">👤<br>Account</button></nav>
@@ -173,6 +181,7 @@ function cardHtml(p){return `<article class="card" onclick="showItem(${p.id})">
   ${productPhoto(p)?`<img src="${esc(productPhoto(p))}"${photoFallback(p)} alt="${esc(p.name)}" loading="lazy" decoding="async">`:`<div class="noimg">${esc(p.emoji||"🛍️")}</div>`}
   <h3>${esc(p.name)}</h3><div class="old">${finalPrice(p)<p.price?money(p.price):""}</div>
   <div class="price">${money(finalPrice(p))}</div>
+  <div class="item-total-line">${(+p.offer_amount||0)>0?`<span>मूल्य: <b>${money(p.price)}</b></span><span>Offer छुट: <b>-${money(p.offer_amount)}</b></span>`:""}<span>Delivery: <b>${money(productDelivery(p))}</b></span><span class="item-total-grand">जम्मा: <b>${money(finalPrice(p)+productDelivery(p))}</b></span></div>
   <div class="stock">${stockLine(p)}</div>
   ${(cart[p.id]||0)>0?`<div class="cardqty" onclick="event.stopPropagation()"><button aria-label="घटाउनुहोस्" onclick="cardQty(${p.id},-1)">➖</button><b>${cart[p.id]}</b><button aria-label="बढाउनुहोस्" ${cart[p.id]>=p.stock_capped?"disabled":""} onclick="cardQty(${p.id},1)">➕</button></div>`
   :`<button class="add" ${p.stock_capped<=0?"disabled":""} onclick="event.stopPropagation();add(${p.id})">झोलामा हाल्नुहोस्</button>`}</article>`}
@@ -368,7 +377,7 @@ function showCur(){openPanel(`<h2>Currency</h2><p>✓ NPR (अहिले य�
 function showTrust(kind){const t={
  payment:`<h2>🔒 Safe Payment</h2><p>Cash on Delivery मा सामान पाएपछि मात्र पैसा दिनुहोस्। Personal QR बाट तिर्दा auto पक्का हुँदैन — रकम, पठाउने नाम/नम्बर र Reference मिलेपछि manual जाँचपछि मात्र पक्का हुन्छ (Pending Verification)।</p>`,
  delivery:`<h2>🚚 Fast Delivery</h2><p>Delivery charge order गर्नुअघि झोलामा स्पष्ट देखिन्छ — सामान्य ${money(shop.delivery)}${(shop.delivery_areas||[]).length?", area अनुसार फरक हुन सक्छ":""}।</p>`,
- return:`<h2>↩️ Easy Return</h2><p>सामानमा समस्या भए Order Code सहित सम्पर्क गर्नुहोस्, हामी मिलाएर दिन्छौं।</p>`,
+ return:`<section class="return-rules"><h3>↩️ फिर्ता तथा साटफेर नियम</h3><ul><li>सामान पाएको ३ दिनभित्र खबर गर्नुपर्छ।</li><li>बिग्रेको वा गलत सामान आए हामी साटिदिन्छौं वा पैसा फिर्ता गर्छौं।</li><li>सामान प्रयोग नगरिएको र प्याकेट सहित हुनुपर्छ।</li><li>मन परेन भनेर फिर्ता गर्दा आउने-जाने डेलिभरी शुल्क ग्राहकले तिर्नुपर्छ।</li><li>खाद्य पदार्थ, भित्री कपडा र खोलिसकेका सौन्दर्य सामान फिर्ता हुँदैनन्, तर बिग्रेका वा गलत भए साटिन्छ।</li></ul></section>`,
  cod:`<h2>💵 Cash on Delivery</h2><p>पहिले सामान हातमा, त्यसपछि मात्र पैसा। जम्मा रकम order गर्नुअघि झोलामा देखिन्छ।</p>`}[kind];
  if(t)openPanel(t,{key:"trust:"+kind})}
 $("search").addEventListener("input",render);
