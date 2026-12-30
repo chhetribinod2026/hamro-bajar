@@ -182,12 +182,16 @@ const sorted=items=>{const v=($("sort")||{}).value||"";const a=[...items];
  else if(v==="high")a.sort((x,y)=>finalPrice(y)-finalPrice(x));
  else if(v==="name")a.sort((x,y)=>String(x.name).localeCompare(String(y.name),"ne"));
  return a};
-const normalizeShop=()=>{(shop.products||[]).forEach(p=>{if(isBedCover(p)){p.price=2600;p.discount=0;p.offer_amount=100;p.photo="bed-cover.jpg"}})};
+const normalizeShop=()=>{(shop.products||[]).forEach(p=>{if(isBedCover(p)){p.photo="bed-cover.jpg"}})};
 // Bed-cover delivery रु. 100 applies only to the bed cover (जम्मा रु. 2,600);
 // every other product/cart uses the real shop delivery from the RPC.
-const productDelivery=p=>isBedCover(p)?100:(+shop.delivery||0);
-const cartDelivery=()=>{const items=Object.entries(cart).map(([id])=>shop.products.find(x=>x.id==id)).filter(Boolean);
- return items.length&&items.every(isBedCover)?100:(+shop.delivery||0)};
+const productDelivery=p=>p&&p.delivery_charge!=null?+p.delivery_charge||0:(+shop.delivery||0);
+const cartDelivery=()=>{const d=Object.keys(cart).map(id=>shop.products.find(x=>x.id==id)).filter(Boolean).map(productDelivery);
+ return d.length?Math.max(...d):(+shop.delivery||0)};
+const save=()=>{try{localStorage.setItem("hb_cart",JSON.stringify(cart));localStorage.setItem("hb_last",JSON.stringify(lastOrder))}catch(e){}};
+try{cart=JSON.parse(localStorage.getItem("hb_cart"))||{};lastOrder=JSON.parse(localStorage.getItem("hb_last"))}catch(e){}
+function cleanCart(){for(const id of Object.keys(cart)){const p=shop.products.find(x=>x.id==id);
+ if(!p||p.stock_capped<=0)delete cart[id];else cart[id]=Math.min(cart[id],p.stock_capped)}save()}
 const jsArg=s=>encodeURIComponent(s).replace(/'/g,"%27");
 const stockLine=p=>p.stock_capped<=0?"❌ Stock सकियो":p.stock_capped<=3?"⚠️ मात्र "+p.stock_capped+" वटा बाँकी":"✅ उपलब्ध छ";
 const photoFallback=p=>isBedCover(p)?` onerror="if(!this.dataset.fallback){this.dataset.fallback='1';this.src='bed-cover.jpg'}"`:"";
@@ -199,7 +203,7 @@ async function loadShop(){
  try{
   const r=await fetch(SUPABASE_URL+"/rest/v1/rpc/public_shop",{method:"POST",headers:{apikey:PUBLISHABLE_KEY,"Content-Type":"application/json"},body:"{}"});
   if(!r.ok)throw new Error(r.status);
-  const d=await r.json(); if(d&&Array.isArray(d.products)&&d.products.length){shop=d;shop.products.forEach(p=>p.id=+p.id);normalizeShop();
+  const d=await r.json(); if(d&&Array.isArray(d.products)&&d.products.length){shop=d;shop.products.forEach(p=>p.id=+p.id);normalizeShop();cleanCart();
   try{sessionStorage.setItem("hb_shop",JSON.stringify({t:Date.now(),d}))}catch(e){}}
  }catch(e){$("notice").innerHTML='<div class="msg err">सामान load भएन, फेरि खोल्नुहोस्।</div>'}
  render();
@@ -221,6 +225,7 @@ function render(){
  const items=sorted((shop.products||[]).filter(p=>(activeCat==="सबै"||p.category===activeCat)&&matchQ(p,q)));
  $("grid").innerHTML=items.map(cardHtml).join("")||"<p>सामान भेटिएन।</p>";
  const count=Object.values(cart).reduce((a,b)=>a+b,0);
+ save();
  $("bag").textContent=count;
  const mini=$("minicart");
  document.body.classList.toggle("has-mini",count>0);
@@ -301,7 +306,7 @@ function showCart(refresh){if(!payOptions().some(([k])=>k===payMethod))payMethod
  <input id="city" placeholder="सहर" value="${esc(keep.city)}">
  <input id="landmark" placeholder="नजिकको चिनारी (landmark)" value="${esc(keep.landmark)}">
  <textarea id="note" placeholder="Delivery note (छ भने)">${esc(keep.note)}</textarea>
- <button class="primary" onclick="placeOrder()">✅ Order पठाउनुहोस्</button><div id="orderMsg"></div>`,{refresh:!!refresh,key:"cart"})}
+ <button class="primary" id="orderBtn" onclick="placeOrder()">✅ Order पठाउनुहोस्</button><div id="orderMsg"></div>`,{refresh:!!refresh,key:"cart"})}
 async function applyCoupon(){const code=$("couponCode").value.trim().toUpperCase();if(!code)return;
  try{const r=await fetch(SUPABASE_URL+"/rest/v1/rpc/validate_coupon",{method:"POST",headers:{apikey:PUBLISHABLE_KEY,"Content-Type":"application/json"},body:JSON.stringify({p_code:code})});
  const d=await r.json();if(d&&d.ok){coupon=d;showCart(true)}else{coupon=null;$("couponMsg").innerHTML='<div class="msg err">Coupon मिलेन।</div>';$("couponMsg").scrollIntoView({block:"nearest"})}}
@@ -326,6 +331,7 @@ async function placeOrder(){
   location:{label:v("locLabel")||"Home",address,area:v("area"),city:v("city"),landmark:v("landmark"),note:v("note")},
   delivery_area:areaSel,coupon_code:coupon?coupon.code:"",items,
   payment_method:payMethod,...pay,source:"html-auto"};
+ const btn=$("orderBtn");if(btn&&btn.disabled)return;if(btn)btn.disabled=true;
  try{
   const r=await fetch(SUPABASE_URL+"/rest/v1/html_orders",{method:"POST",
    headers:{apikey:PUBLISHABLE_KEY,"Content-Type":"application/json",Prefer:"return=minimal"},
@@ -333,7 +339,7 @@ async function placeOrder(){
   if(!r.ok)throw new Error(await r.text());
   lastOrder={code,phone,name,address,items,total:t.total,delivery:t.delivery,sub:t.sub,coupon:t.coupon,tax:t.tax,payment:payMethod};
   cart={};coupon=null;render();showConfirm();
- }catch(e){err("Order गएन, फेरि प्रयास गर्नुहोस्।")}
+ }catch(e){if(btn)btn.disabled=false;err("Order गएन, फेरि प्रयास गर्नुहोस्।")}
 }
 function showConfirm(keepStack){const o=lastOrder;if(!o)return;
  openPanel(`<h2>✅ धन्यवाद! Order भयो।</h2>
