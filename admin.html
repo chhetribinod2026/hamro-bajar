@@ -116,11 +116,13 @@ header{gap:6px}.logo{display:block;-webkit-line-clamp:none;line-clamp:none;max-h
 // Publishable key मात्र — secret key कहिल्यै यहाँ नराख्नुहोस्।
 const SUPABASE_URL = "https://qzehldtyugaezsysnxzh.supabase.co";
 const PUBLISHABLE_KEY = "sb_publishable_iV8EQeOYApzi0F2ZHU6nEQ_I2cSJk4u";
-// Token memory मा मात्र: page बन्द/refresh भए फेरि password चाहिन्छ।
+// Binod 2026-12-31: login टिकिरहन्छ — refresh token मात्र browser मा, password कहिल्यै होइन। Logout थिचे मात्र जान्छ।
 let token="", me=null, shop={categories:[],products:[],delivery:100}, tab="items", invoices=[], invoicesLoaded=false, editingId=null, pendingDelete=null, folder="सबै", busy=false;
 try{history.scrollRestoration="manual"}catch(e){}
 /* Back/forward cache बाट फर्किँदा पनि password फेरि चाहिन्छ। */
-window.addEventListener("pageshow",e=>{if(e.persisted)location.reload()});
+const RT_KEY="hamro_bajar_admin_refresh_v1";
+function saveRefresh(d){try{if(d&&d.refresh_token)localStorage.setItem(RT_KEY,d.refresh_token)}catch(e){}}
+function clearRefresh(){try{localStorage.removeItem(RT_KEY)}catch(e){}}
 /* हरेक click पछि नयाँ display माथिबाटै खुल्छ: तुरुन्तै + layout सकिएपछि फेरि। */
 function goTop(){window.scrollTo(0,0);requestAnimationFrame(()=>window.scrollTo(0,0))}
 const $=id=>document.getElementById(id);
@@ -188,16 +190,31 @@ async function login(){
    try{await fetch(SUPABASE_URL+"/auth/v1/logout",{method:"POST",headers:{apikey:PUBLISHABLE_KEY,"Content-Type":"application/json",Authorization:"Bearer "+d.access_token}})}catch(e){}
    throw new Error("role");
   }
-  token=d.access_token; me=d.user; $("password").value="";
+  token=d.access_token; me=d.user; saveRefresh(d); $("password").value="";
   $("loginBox").classList.add("hidden");$("appBox").classList.remove("hidden");$("logoutBtn").classList.remove("hidden");
   await loadShop(); replaceGo({v:"tab",t:"items"});
  }catch(e){token="";me=null;$("loginMsg").innerHTML='<div class="msg err">Login भएन। Username/password जाँच्नुहोस्।</div>';goTop()}
  busy=false;$("loginBtn").disabled=false;
 }
 async function logout(){
+ clearRefresh();
  try{await fetch(SUPABASE_URL+"/auth/v1/logout",{method:"POST",headers:headers()})}catch(e){}
  token="";me=null;goTop();location.reload();
 }
+async function restoreLogin(){
+ let rt=""; try{rt=localStorage.getItem(RT_KEY)||""}catch(e){}
+ if(!rt)return;
+ try{
+  const r=await fetch(SUPABASE_URL+"/auth/v1/token?grant_type=refresh_token",{method:"POST",headers:headers(),body:JSON.stringify({refresh_token:rt})});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok||!d.access_token||!d.user||!d.user.app_metadata||d.user.app_metadata.role!=="html_admin"){clearRefresh();return}
+  token=d.access_token; me=d.user; saveRefresh(d);
+  $("loginBox").classList.add("hidden");$("appBox").classList.remove("hidden");$("logoutBtn").classList.remove("hidden");
+  await loadShop(); replaceGo({v:"tab",t:"items"});
+ }catch(e){}
+}
+setInterval(()=>{if(token)restoreLogin()},50*60*1000);
+restoreLogin();
 async function loadShop(){
  try{
   const r=await fetch(SUPABASE_URL+"/rest/v1/rpc/public_shop",{method:"POST",headers:headers(),body:"{}"});
