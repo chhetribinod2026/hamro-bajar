@@ -81,6 +81,15 @@ header{gap:6px}.logo{display:block;-webkit-line-clamp:none;line-clamp:none;max-h
 .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.grid img,.thumb{height:150px}.card{padding:14px}h2{font-size:20px}}
 @media(min-width:1025px){body{font-size:16px}main{max-width:1280px}.logo{font-size:20px}.grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 .grid img,.thumb{height:165px}}
+
+/* 2027-01-01 search/category/banner fix */
+.searchrow{border-radius:999px;padding:2px 6px}
+.searchrow .search,.searchrow .sort,.searchrow input,.searchrow select{border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important}
+.cats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;overflow:visible}
+.cat{width:100%;min-width:0;white-space:normal;text-align:center;padding:8px 4px}
+.hero{text-align:left}
+.hero h1,.hero p{text-align:left;margin-left:0}
+.hero .kinmel{margin-left:0}
 </style></head><body>
 <header><div><div class="logo">🛒 हाम्रो बजार</div><div class="sub">Admin · काठमाडौं, नेपाल</div></div>
 <div style="display:flex;gap:4px;align-items:center;flex:0 0 auto"><button class="ghost small" onclick="showPref('lang')">🌐 नेपाली</button><button class="ghost small" onclick="showPref('cur')">रु NPR</button><button class="ghost small hidden" id="logoutBtn" onclick="logout()">Logout</button></div></header>
