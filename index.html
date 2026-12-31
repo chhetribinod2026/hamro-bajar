@@ -333,13 +333,13 @@ async function placeOrder(){
  const err=m=>{const b=$("orderMsg");b.innerHTML='<div class="msg err">'+m+'</div>';b.scrollIntoView({block:"nearest"})};
  if(!Object.keys(cart).length)return err("झोला खाली छ।");
  if(!name||address.length<3)return err("नाम र ठेगाना चाहिन्छ।");
- if(!/^[+0-9][0-9 \-]{6,19}$/.test(phone))return err("फोन नम्बर ठीक हाल्नुहोस्।");
+ if(!/^(\+?977)?9[78]\d{8}$/.test(phone.replace(/[ \-]/g,"")))return err("फोन नम्बर ठीक हाल्नुहोस् — १० अंक, 98/97 बाट सुरु।");
  if(email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return err("Email ठीक हाल्नुहोस्।");
- const extra=v("extra");if(extra&&!/^[+0-9][0-9 \-]{6,19}$/.test(extra))return err("अर्को सम्पर्क नम्बर ठीक हाल्नुहोस्।");
+ const extra=v("extra");if(extra&&!/^(\+?977)?9[78]\d{8}$/.test(extra.replace(/[ \-]/g,"")))return err("अर्को सम्पर्क नम्बर ठीक हाल्नुहोस्।");
  const t=totals();let pay={};
  if(payMethod!=="cod"){const paid=parseFloat(v("paid"))||0;
   if(Math.abs(paid-t.total)>0.5)return err("तिरेको रकम जम्मा "+money(t.total)+" सँग मिलेन।");
-  if(!v("payer")||v("sender").length<7||!v("payRef"))return err("पठाउनेको नाम, नम्बर र Reference चाहिन्छ।");
+  if(!v("payer")||!/^(\+?977)?9[78]\d{8}$/.test(v("sender").replace(/[ \-]/g,""))||!v("payRef"))return err("पठाउनेको नाम, नम्बर र Reference चाहिन्छ।");
   pay={pay_paid_amount:paid,payer_name:v("payer"),pay_sender_number:v("sender"),pay_ref:v("payRef")}}
  const code="HB-"+Array.from({length:6},()=>"ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[Math.floor(Math.random()*32)]).join("");
  const items=Object.entries(cart).map(([id,qty])=>{const p=shop.products.find(x=>x.id==id);return{id:+id,qty,name:p?p.name:"",price:p?finalPrice(p):0}});
@@ -377,7 +377,7 @@ function showTrack(){openPanel(`<button onclick="closePanel()">✕</button><h2>�
  <p>Order Code + फोन हालेर अवस्था, Invoice र गुनासो (complaint) हेर्नुहोस्:</p>
  <input id="tcode" placeholder="Order Code" value="${lastOrder?lastOrder.code:""}">
  <input id="tphone" inputmode="tel" placeholder="Order गर्दा हालेको Phone" value="${lastOrder?esc(lastOrder.phone):""}">
- <button class="primary" onclick="location.href='https://hamro-bajar.streamlit.app/track?code='+encodeURIComponent(document.getElementById('tcode').value.trim())+'&phone='+encodeURIComponent(document.getElementById('tphone').value.trim())">Order खोज्नुहोस्</button>`,{key:"track"})}
+ <button class="primary" onclick="const c=document.getElementById('tcode').value.trim(),p=document.getElementById('tphone').value.trim();if(!c||!/^(\+?977)?9[78]\d{8}$/.test(p.replace(/[ \-]/g,''))){alert('Order Code र १० अंकको फोन दुवै चाहिन्छ।');return}location.href='https://hamro-bajar.streamlit.app/track?code='+encodeURIComponent(c)+'&phone='+encodeURIComponent(p)">Order खोज्नुहोस्</button>`,{key:"track"})}
 function showAccount(){const o=lastOrder;
  openPanel(`<h2>👤 मेरो Account</h2>
  <p>Account नबनाई Guest भएर order गर्न मिल्छ। Order गरेपछि <b>Order Code + फोन नम्बर</b> ले आफ्नो order र Invoice हेर्न मिल्छ — आफ्नो सामान मात्र देखिन्छ।</p>
