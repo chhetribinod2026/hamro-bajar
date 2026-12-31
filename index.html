@@ -288,7 +288,7 @@ function showCart(refresh){if(!payOptions().some(([k])=>k===payMethod))payMethod
  <p style="cursor:pointer" onclick="showAccount()">👤 Account बिना order गर्नुहोस् (Guest) — order पछि code + phone ले हेर्न मिल्छ।</p>
  <h3>💳 Payment तरिका</h3>
  ${payOptions().map(([k,l])=>`<label style="display:block;padding:8px"><input type="radio" name="pay" style="width:auto" ${payMethod===k?"checked":""} onchange="payMethod='${k}';showCart(true)"> ${l}</label>`).join("")}
- <p style="color:#567;margin:4px 0">COD मा सामान पाएपछि पैसा। QR भए personal QR हो — auto पक्का हुँदैन, रकम/Reference/पठाउने मिलेपछि manual जाँचपछि मात्र पक्का (Pending Verification)।</p>
+ <p style="color:#567;margin:4px 0">COD मा सामान पाएपछि पैसा। eSewa QR eSewa app बाटै scan गर्नुहोस् (Bank बाट नहुन सक्छ)। QR भए personal QR हो — auto पक्का हुँदैन, रकम/Reference/पठाउने मिलेपछि manual जाँचपछि मात्र पक्का (Pending Verification)।</p>
  ${qr?`<div style="text-align:center">${qrName?`<b>${esc(qrName)}</b><br>`:""}<img src="${esc(qr)}" alt="Payment QR" loading="lazy" decoding="async" style="max-width:240px;width:80%"><h3>${money(t.total)}</h3><p>यो <b>personal QR</b> हो, auto payment होइन। QR scan गरेर यही रकम पठाउनुहोस्, तल विवरण भर्नुहोस्। रकम, Reference र पठाउने नाम/नम्बर मिलेपछि मात्र हामी आफैं जाँचेर पक्का गर्छौं — तबसम्म <b>Pending Verification</b> रहन्छ।</p></div>
  <input id="paid" inputmode="decimal" placeholder="तिरेको रकम *" value="${esc(keep.paid)}">
  <input id="payer" placeholder="पठाउनेको नाम *" value="${esc(keep.payer)}">
