@@ -83,7 +83,7 @@ header{gap:6px}.logo{display:block;-webkit-line-clamp:none;line-clamp:none;max-h
 .grid img,.thumb{height:165px}}
 </style></head><body>
 <header><div><div class="logo">🛒 हाम्रो बजार</div><div class="sub">Admin · काठमाडौं, नेपाल</div></div>
-<div style="display:flex;gap:4px;align-items:center;flex:0 0 auto"><button class="ghost small" onclick="showPref('lang')">🌐 नेपाली</button><button class="ghost small" onclick="showPref('cur')">$ NPR</button><button class="ghost small hidden" id="logoutBtn" onclick="logout()">Logout</button></div></header>
+<div style="display:flex;gap:4px;align-items:center;flex:0 0 auto"><button class="ghost small" onclick="showPref('lang')">🌐 नेपाली</button><button class="ghost small" onclick="showPref('cur')">रु NPR</button><button class="ghost small hidden" id="logoutBtn" onclick="logout()">Logout</button></div></header>
 <main>
 <section class="card" id="loginBox">
 <h2>🔐 Admin Login</h2>
@@ -167,7 +167,7 @@ function showPrefPanel(k){
  const b=$("prefBox");
  b.innerHTML='<div class="paneltop"><button class="backbtn" onclick="goBack()">← पछाडि</button><button class="closebtn" aria-label="बन्द गर्नुहोस्" onclick="goBack()">✕</button></div>'
   +(k==="lang"?"<h2>भाषा</h2><p>✓ नेपाली (अहिले यही छ)</p><p>English / العربية — पुरानो shop मा मिल्छ।</p>"
-              :"<h2>$ Currency</h2><p>✓ NPR (अहिले यही छ)</p><p>मूल्य रु. मा देखिन्छ।</p>");
+              :"<h2>रु Currency</h2><p>✓ NPR (अहिले यही छ)</p><p>मूल्य रु. मा देखिन्छ।</p>");
  b.classList.remove("hidden");b.scrollTop=0;goTop();
 }
 function expireSession(){
