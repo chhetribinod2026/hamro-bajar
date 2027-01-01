@@ -388,6 +388,12 @@ function invoiceHtml(x){
  ${x.items.map(i=>`<div class="row"><span>${esc(i.name||"")} × ${+i.qty||0}</span><b>${money((+i.price||0)*(+i.qty||0))}</b></div>`).join("")}
  <hr><div class="row"><b>जम्मा (तपाईंको category)</b><b>${money(sub)}</b></div>`;
 }
+async function shareInvoice(idx){const x=invoices[idx];if(!x)return;
+ const sub=x.items.reduce((a,i)=>a+(+i.price||0)*(+i.qty||0),0);
+ const items=x.items.map(i=>(i.name||"")+" × "+(+i.qty||0)).join(", ");
+ const text="🧾 हाम्रो बजार Order\nOrder Code: "+x.o.code+"\nसामान: "+items+"\nजम्मा: "+money(sub)+"\nShop: https://chhetribinod2026.github.io/hamro-bajar/";
+ if(navigator.share){try{await navigator.share({title:"हाम्रो बजार Order "+x.o.code,text})}catch(e){}return}
+ window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank")}
 function openInvoice(idx){go({v:"invoiceDetail",idx:idx})}
 function invoiceView(idx){
  const x=invoices[idx]; if(!x){showTabView("invoice");return}
@@ -399,7 +405,8 @@ function invoiceView(idx){
  $("tabItems").classList.remove("on");$("tabAdd").classList.remove("on");$("tabInvoice").classList.add("on");
  $("invoicePrint").innerHTML='<div class="paneltop noPrint"><button class="backbtn" onclick="goBack()">← पछाडि</button><button class="closebtn" aria-label="बन्द गर्नुहोस्" onclick="goBack()">✕</button></div>'+invoiceHtml(x)+`<div class="row noPrint">
  <button class="primary" style="width:auto" onclick="printInvoice()">🖨️ छाप्नुहोस्</button>
- <button class="ghost" onclick="downloadInvoice(${+idx})">⬇️ Download</button></div>`;
+ <button class="ghost" onclick="downloadInvoice(${+idx})">⬇️ Download</button>
+ <button class="ghost" onclick="shareInvoice(${+idx})">📤 Share</button></div>`;
  $("invoicePrint").classList.remove("hidden");$("invoicePrint").scrollTop=0;goTop();
 }
 function closeInvoice(){goBack()}

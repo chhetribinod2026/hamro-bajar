@@ -365,6 +365,11 @@ async function placeOrderInner(){
   cart={};coupon=null;render();showConfirm();
  }catch(e){if(btn)btn.disabled=false;err("Order गएन, फेरि प्रयास गर्नुहोस्।")}
 }
+async function shareOrder(){const o=lastOrder;if(!o)return;
+ const items=o.items.map(i=>i.name+" × "+i.qty).join(", ");
+ const text="🧾 हाम्रो बजार Order\nOrder Code: "+o.code+"\nसामान: "+items+"\nजम्मा: "+money(o.total)+"\nअवस्था: Order पुग्यो\nShop: https://chhetribinod2026.github.io/hamro-bajar/";
+ if(navigator.share){try{await navigator.share({title:"हाम्रो बजार Order "+o.code,text})}catch(e){}return}
+ window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank")}
 function showConfirm(keepStack){const o=lastOrder;if(!o)return;
  openPanel(`<h2>✅ धन्यवाद! Order भयो।</h2>
  <p>तपाईंको Order Code: <b style="font-size:18px">${o.code}</b></p>
@@ -379,6 +384,7 @@ function showConfirm(keepStack){const o=lastOrder;if(!o)return;
  <div class="row total"><span>जम्मा</span><span>${money(o.total)}</span></div>
  <p>${esc(o.name)} · ${esc(o.phone)}<br>${esc(o.address)}</p>
  <button class="primary" onclick="window.print()">🧾 Invoice Print / Download</button>
+ <p style="height:8px"></p><button class="primary" onclick="shareOrder()">📤 Share गर्नुहोस्</button>
  <p style="height:8px"></p><button class="primary" onclick="showTrack()">📦 Order हेर्नुहोस्</button>
  <p style="height:8px"></p><button class="cat" onclick="closeAllPanels()">हुन्छ</button>`,{replace:!keepStack,key:"confirm"})}
 function showTrack(){openPanel(`<button onclick="closePanel()">✕</button><h2>📦 मेरो order</h2>
