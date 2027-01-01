@@ -163,7 +163,7 @@ body{padding-bottom:calc(118px + env(safe-area-inset-bottom))}
 .hero{text-align:left}
 .hero h1,.hero p{text-align:left;margin-left:0}
 .hero .kinmel{margin-left:0}
-.sharebtn{border:1px solid #bfe3cc;background:#eef7f0;color:#0b5c2c;border-radius:999px;padding:7px 12px;font-size:12.5px;font-weight:800;cursor:pointer}.sharefull{width:100%;margin-top:8px;padding:11px;font-size:14px}
+.sharebtn{border:1px solid #bfe3cc;background:#eef7f0;color:#0b5c2c;border-radius:999px;padding:7px 12px;font-size:12.5px;font-weight:800;cursor:pointer}.sharefull{width:100%;margin-top:8px;padding:11px;font-size:14px}.sharebig{width:100%;margin-top:10px;padding:15px;font-size:17px;border:2px solid #0b5c2c;background:#dff3e4;color:#063d1e;border-radius:14px}
 </style></head><body>
 <header><div onclick="goHome()" title="घर"><div class="logo">🛒 <span id="shopName">हाम्रो बजार</span></div><div class="sub">काठमाडौं, नेपाल</div></div><div class="headbtns"><button class="sharebtn" onclick="shareShop()">📤 Share</button><div class="lang" onclick="showLang()">🌐 नेपाली</div><div class="lang" onclick="showCur()">रु NPR</div></div></header>
 <div class="panel hidden" id="panel" role="dialog" aria-modal="true" tabindex="-1"></div>
@@ -238,7 +238,7 @@ function cardHtml(p){return `<article class="card" onclick="showItem(${p.id})">
   <div class="item-total-line">${(+p.offer_amount||0)>0?`<span>मूल्य: <b>${money(p.price)}</b></span><span>Offer छुट: <b>-${money(p.offer_amount)}</b></span>`:""}<span>Delivery: <b>${money(productDelivery(p))}</b></span><span class="item-total-grand">जम्मा: <b>${money(finalPrice(p)+productDelivery(p))}</b></span></div>
   <div class="stock">${stockLine(p)}</div>
   ${(cart[p.id]||0)>0?`<div class="cardqty" onclick="event.stopPropagation()"><button aria-label="घटाउनुहोस्" onclick="cardQty(${p.id},-1)">➖</button><b>${cart[p.id]}</b><button aria-label="बढाउनुहोस्" ${cart[p.id]>=p.stock_capped?"disabled":""} onclick="cardQty(${p.id},1)">➕</button></div>`
-  :`<button class="add" ${p.stock_capped<=0?"disabled":""} onclick="event.stopPropagation();add(${p.id})">झोलामा हाल्नुहोस्</button>`}<button class="sharebtn sharefull" onclick="event.stopPropagation();shareProduct(${p.id})">📤 Share गर्नुहोस्</button></article>`}
+  :`<button class="add" ${p.stock_capped<=0?"disabled":""} onclick="event.stopPropagation();add(${p.id})">झोलामा हाल्नुहोस्</button>`}<button class="sharebtn sharebig" onclick="event.stopPropagation();shareProduct(${p.id})">📤 Share गर्नुहोस्</button></article>`}
 function matchQ(p,q){return !q||(p.name+" "+(p.category||"")).toLowerCase().includes(q)}
 function render(){
  $("shopName").textContent=shop.shop_name||"हाम्रो बजार";$("slogan").textContent=shop.slogan||"";
@@ -285,7 +285,7 @@ function showItem(id,refresh){const p=shop.products.find(x=>x.id===id);if(!p)ret
  ${tax?`<div class="row"><span>Tax</span><b>${money(tax)}</b></div>`:""}
  <div class="row total"><span>जम्मा</span><span>${money(t)}</span></div>
  ${(cart[p.id]||0)>0?`<div class="cardqty" style="margin:8px 0"><button aria-label="घटाउनुहोस्" onclick="cardQty(${p.id},-1)">➖</button><b>${cart[p.id]}</b><button aria-label="बढाउनुहोस्" ${cart[p.id]>=p.stock_capped?"disabled":""} onclick="cardQty(${p.id},1)">➕</button></div>`:""}
- <button class="primary" ${p.stock_capped<=0?"disabled":""} onclick="add(${p.id});showCart()">झोलामा हालेर order गर्नुहोस्</button><button class="sharebtn sharefull" onclick="shareProduct(${p.id})">📤 Share गर्नुहोस्</button>${whatsappHtml()}`,{refresh:!!refresh,key:"item:"+p.id})}
+ <button class="primary" ${p.stock_capped<=0?"disabled":""} onclick="add(${p.id});showCart()">झोलामा हालेर order गर्नुहोस्</button><button class="sharebtn sharebig" onclick="shareProduct(${p.id})">📤 Share गर्नुहोस्</button>${whatsappHtml()}`,{refresh:!!refresh,key:"item:"+p.id})}
 function payOptions(){const o=[["cod","💵 Cash on Delivery — सामान पाएपछि"]];const pm=shop.payment||{};
  if(pm.pesewa_qr)o.push(["pesewa_qr","🟢 eSewa QR (Personal)"]);
  if(pm.pkhalti_qr)o.push(["pkhalti_qr","🟣 Khalti QR (Personal)"]);
@@ -296,7 +296,7 @@ function showCart(refresh){if(!payOptions().some(([k])=>k===payMethod))payMethod
  const keep=keepForm();const t=totals();
  const rows=Object.entries(cart).map(([id,q])=>{const p=shop.products.find(x=>x.id==id);if(!p)return"";
  const max=Math.max(1,p.stock_capped||1);
- return `<div class="row" style="align-items:center"><span><span style="cursor:pointer" onclick="showItem(${p.id})">${esc(p.name)}</span><br><span class="qty"><button ${q<=1?"disabled":""} onclick="changeQty(${p.id},-1)">➖</button><b>${q}</b><button ${q>=max?"disabled":""} onclick="changeQty(${p.id},1)">➕</button><button class="del" onclick="removeItem(${p.id})">🗑️</button></span></span><b>${money(finalPrice(p)*q)}</b></div>`}).join("");
+ return `<div class="row" style="align-items:center"><span><span style="cursor:pointer" onclick="showItem(${p.id})">${esc(p.name)}</span><br><span class="qty"><button ${q<=1?"disabled":""} onclick="changeQty(${p.id},-1)">➖</button><b>${q}</b><button ${q>=max?"disabled":""} onclick="changeQty(${p.id},1)">➕</button><button class="del" onclick="removeItem(${p.id})">🗑️</button></span><br><button class="sharebtn" onclick="shareProduct(${p.id})">📤 Share</button></span><b>${money(finalPrice(p)*q)}</b></div>`}).join("");
  const areas=shop.delivery_areas||[];const pm=shop.payment||{};
  const qr=payMethod==="pesewa_qr"?pm.pesewa_qr:payMethod==="pkhalti_qr"?pm.pkhalti_qr:payMethod==="bank"?pm.bank_qr:"";
  const qrName=payMethod==="pesewa_qr"?pm.pesewa_name:payMethod==="pkhalti_qr"?pm.pkhalti_name:pm.bank_name;
@@ -435,12 +435,12 @@ function goHome(){panelReturnY=0;closeAllPanels();window.scrollTo(0,0)}
 function selectCat(c,refresh){activeCat=c;render();
  const q=$("search").value.trim().toLowerCase();
  const items=sorted((shop.products||[]).filter(p=>(c==="सबै"||p.category===c)&&matchQ(p,q)));
- openPanel(`<h2>📂 ${c==="सबै"?"सबै सामान":esc(c)}</h2>
+ openPanel(`<h2>📂 ${c==="सबै"?"सबै सामान":esc(c)}</h2><button class="sharebtn sharebig" onclick="shareCategory()">📤 सामान Share गर्नुहोस्</button>
  ${q?`<p>खोज: “${esc($("search").value.trim())}”</p>`:""}
  <section class="grid">${items.map(cardHtml).join("")||"<p>सामान भेटिएन।</p>"}</section>`,{refresh:!!refresh,key:"cat:"+c})}
 function showSearch(refresh){const raw=$("search").value.trim(),q=raw.toLowerCase();
  const items=sorted((shop.products||[]).filter(p=>matchQ(p,q)));
- openPanel(`<h2>🔎 खोज नतिजा</h2><p>“${esc(raw)}” — ${items.length} सामान</p>
+ openPanel(`<h2>🔎 खोज नतिजा</h2><p>“${esc(raw)}” — ${items.length} सामान</p><button class="sharebtn sharebig" onclick="shareShop()">📤 सामान Share गर्नुहोस्</button>
  <section class="grid">${items.map(cardHtml).join("")||"<p>सामान भेटिएन।</p>"}</section>`,{refresh:!!refresh,key:"search:"+q})}
 function showLang(){openPanel(`<h2>भाषा</h2><p>✓ नेपाली (अहिले यही छ)</p><p>ठेगाना र delivery नेपालभित्र मात्र हो।</p>`,{key:"lang"})}
 function showCur(){openPanel(`<h2>Currency</h2><p>✓ NPR (अहिले यही छ)</p><p>मूल्य रु. मा देखिन्छ।</p>`,{key:"cur"})}
