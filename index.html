@@ -186,11 +186,16 @@ const PUBLISHABLE_KEY = "sb_publishable_iV8EQeOYApzi0F2ZHU6nEQ_I2cSJk4u";
 const WHATSAPP_QR="whatsapp-qr.jpg";
 const whatsappHtml=()=>`<section class="wa-qr"><h3>💬 WhatsApp QR Scan गर्नुहोस्</h3><img src="${WHATSAPP_QR}" alt="WhatsApp QR" loading="lazy" decoding="async"><p>📷 Phone camera ले यो QR scan गर्नुहोस् — WhatsApp खुल्छ।</p></section>`;
 const SHOP_LINK="https://chhetribinod2026.github.io/hamro-bajar/";
-async function shareText(title,text){if(navigator.share){try{await navigator.share({title,text})}catch(e){}return}window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank")}
-function shareShop(){shareText("हाम्रो बजार","🛒 हाम्रो बजार\nसबै सामान एकै ठाउँमा\n"+SHOP_LINK)}
-function shareCategory(){const c=activeCat||"सबै";const cat=(shop.categories||[]).find(x=>x.name===c);const link=c==="सबै"?SHOP_LINK:SHOP_LINK+"?cat="+encodeURIComponent((cat&&cat.slug)||c);shareText("हाम्रो बजार "+c,"🛒 हाम्रो बजार — "+c+"\n"+link)}
-function shareProduct(id){const p=shop.products.find(x=>x.id===id);if(!p)return;const slug=p.slug||(isBedCover(p)?"bed-cover":p.id);const total=finalPrice(p)+productDelivery(p);shareText(p.name,"🛒 "+p.name+"\nमूल्य: "+money(finalPrice(p))+"\nDelivery सहित जम्मा: "+money(total)+"\n"+SHOP_LINK+"?item="+encodeURIComponent(slug))}
-function shareCart(){const rows=Object.entries(cart).map(([id,q])=>{const p=shop.products.find(x=>x.id==id);return p?p.name+" × "+q:null}).filter(Boolean);shareText("हाम्रो बजार झोला","🧺 हाम्रो बजार झोला\n"+(rows.join("\n")||"झोला खाली छ")+"\nजम्मा: "+money(totals().total)+"\n"+SHOP_LINK)}
+async function shareText(title,text,url,photo){url=url||SHOP_LINK;const full=text.includes(url)?text:text+"\n"+url;
+ if(navigator.share){try{let files=null;
+  if(photo){try{const abs=new URL(photo,SHOP_LINK).href;const r=await fetch(abs);if(r.ok){const b=await r.blob();files=[new File([b],abs.split("/").pop()||"photo.jpg",{type:b.type||"image/jpeg"})]}}catch(e){}}
+  if(files&&navigator.canShare&&navigator.canShare({files})){await navigator.share({title,text:full,url,files});return}
+  await navigator.share({title,text:full,url});return}catch(e){if(e&&e.name==="AbortError")return}}
+ window.open("https://wa.me/?text="+encodeURIComponent(full),"_blank")}
+function shareShop(){shareText("हाम्रो बजार","🛒 हाम्रो बजार\nसबै सामान एकै ठाउँमा",SHOP_LINK,"bed-cover.jpg")}
+function shareCategory(){const c=activeCat||"सबै";const cat=(shop.categories||[]).find(x=>x.name===c);const link=c==="सबै"?SHOP_LINK:SHOP_LINK+"?cat="+encodeURIComponent((cat&&cat.slug)||c);shareText("हाम्रो बजार "+c,"🛒 हाम्रो बजार — "+c,link,"bed-cover.jpg")}
+function shareProduct(id){const p=shop.products.find(x=>x.id===id);if(!p)return;const slug=p.slug||(isBedCover(p)?"bed-cover":p.id);const total=finalPrice(p)+productDelivery(p);shareText(p.name,"🛒 "+p.name+"\nमूल्य: "+money(finalPrice(p))+"\nDelivery सहित जम्मा: "+money(total),SHOP_LINK+"?item="+encodeURIComponent(slug),productPhoto(p)||"bed-cover.jpg")}
+function shareCart(){const rows=Object.entries(cart).map(([id,q])=>{const p=shop.products.find(x=>x.id==id);return p?p.name+" × "+q:null}).filter(Boolean);shareText("हाम्रो बजार झोला","🧺 हाम्रो बजार झोला\n"+(rows.join("\n")||"झोला खाली छ")+"\nजम्मा: "+money(totals().total),SHOP_LINK,"bed-cover.jpg")}
 const FALLBACK = {shop_name:"हाम्रो बजार",slogan:"सबै सामान एकै ठाउँमा",delivery:100,free_delivery:0,tax_percent:0,
  categories:[{name:"Kapada",slug:"kapada",emoji:"👕"}],
  products:[{id:1,name:"बेड कभर सेट (सबै साइज)",slug:"bed-cover",category:"Kapada",price:2600,discount:0,offer_amount:100,stock_capped:100,photo:"bed-cover.jpg",emoji:"🛏️",unit:"pcs"}]};
@@ -374,9 +379,9 @@ async function placeOrderInner(){
 }
 async function shareOrder(){const o=lastOrder;if(!o)return;
  const items=o.items.map(i=>i.name+" × "+i.qty).join(", ");
- const text="🧾 हाम्रो बजार Order\nOrder Code: "+o.code+"\nसामान: "+items+"\nजम्मा: "+money(o.total)+"\nअवस्था: Order पुग्यो\nShop: https://chhetribinod2026.github.io/hamro-bajar/";
- if(navigator.share){try{await navigator.share({title:"हाम्रो बजार Order "+o.code,text})}catch(e){}return}
- window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank")}
+ const text="🧾 हाम्रो बजार Order\nOrder Code: "+o.code+"\nसामान: "+items+"\nजम्मा: "+money(o.total)+"\nअवस्था: Order पुग्यो";
+ const fp=(shop.products||[]).find(x=>o.items.some(i=>i.id===x.id||i.name===x.name));
+ await shareText("हाम्रो बजार Order "+o.code,text,SHOP_LINK,fp?productPhoto(fp):"bed-cover.jpg")}
 function showConfirm(keepStack){const o=lastOrder;if(!o)return;
  openPanel(`<h2>✅ धन्यवाद! Order भयो।</h2>
  <p>तपाईंको Order Code: <b style="font-size:18px">${o.code}</b></p>
