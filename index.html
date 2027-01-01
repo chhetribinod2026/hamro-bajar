@@ -163,6 +163,7 @@ body{padding-bottom:calc(118px + env(safe-area-inset-bottom))}
 .hero{text-align:left}
 .hero h1,.hero p{text-align:left;margin-left:0}
 .hero .kinmel{margin-left:0}
+.card .item-total-line{display:block;line-height:1.55}.card .item-total-line span{display:block;margin:1px 0;white-space:normal;overflow-wrap:break-word}.card h3{line-height:1.4;margin-bottom:3px}.card .price{line-height:1.35;margin:2px 0}.card .stock{line-height:1.4}
 .sharebtn{border:1px solid #bfe3cc;background:#eef7f0;color:#0b5c2c;border-radius:999px;padding:7px 12px;font-size:12.5px;font-weight:800;cursor:pointer}.sharefull{width:100%;margin-top:8px;padding:11px;font-size:14px}.sharebig{width:100%;margin-top:10px;padding:15px;font-size:17px;border:2px solid #0b5c2c;background:#dff3e4;color:#063d1e;border-radius:14px}
 </style></head><body>
 <header><div onclick="goHome()" title="घर"><div class="logo">🛒 <span id="shopName">हाम्रो बजार</span></div><div class="sub">काठमाडौं, नेपाल</div></div><div class="headbtns"><button class="sharebtn" onclick="shareShop()">📤 Share</button><div class="lang" onclick="showLang()">🌐 नेपाली</div><div class="lang" onclick="showCur()">रु NPR</div></div></header>
@@ -234,8 +235,14 @@ async function loadShop(){
   const d=await r.json(); if(d&&Array.isArray(d.products)&&d.products.length){shop=d;shop.products.forEach(p=>p.id=+p.id);normalizeShop();cleanCart();
   try{sessionStorage.setItem("hb_shop",JSON.stringify({t:Date.now(),d}))}catch(e){}}
  }catch(e){$("notice").innerHTML='<div class="msg err">सामान load भएन, फेरि खोल्नुहोस्।</div>'}
- render();
+ render();openLink();
 }
+// Share गरेको link (?item= / ?cat=) बाट आए सिधै त्यही सामान/वर्ग खोल्ने
+let linkDone=false;
+function openLink(){if(linkDone)return;linkDone=true;
+ const q=new URLSearchParams(location.search),item=q.get("item"),cat=q.get("cat");
+ if(item){const p=(shop.products||[]).find(x=>String(x.slug||(isBedCover(x)?"bed-cover":x.id))===item||String(x.id)===item);if(p)showItem(p.id)}
+ else if(cat){const c=(shop.categories||[]).find(x=>x.slug===cat||x.name===cat);if(c)selectCat(c.name)}}
 function cardHtml(p){return `<article class="card" onclick="showItem(${p.id})">
   ${productPhoto(p)?`<img src="${esc(productPhoto(p))}"${photoFallback(p)} alt="${esc(p.name)}" loading="lazy" decoding="async">`:`<div class="noimg">${esc(p.emoji||"🛍️")}</div>`}
   <h3>${esc(p.name)}</h3><div class="old">${finalPrice(p)<p.price?money(p.price):""}</div>
@@ -374,7 +381,7 @@ async function placeOrderInner(){
    body:JSON.stringify({code,payload})});
   if(!r.ok&&r.status!==409)throw new Error(await r.text());
   lastOrder={code,phone,name,address,items,total:t.total,delivery:t.delivery,sub:t.sub,coupon:t.coupon,tax:t.tax,payment:payMethod};
-  cart={};coupon=null;render();showConfirm();
+  cart={};coupon=null;try{localStorage.removeItem("hb_dedupe")}catch(e){}render();showConfirm();
  }catch(e){if(btn)btn.disabled=false;err("Order गएन, फेरि प्रयास गर्नुहोस्।")}
 }
 async function shareOrder(){const o=lastOrder;if(!o)return;
